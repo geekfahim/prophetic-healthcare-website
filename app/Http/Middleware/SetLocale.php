@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
+use Symfony\Component\HttpFoundation\Response;
+
+class SetLocale
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $locale = $request->route('locale');
+        app()->setLocale($locale);
+        Carbon::setLocale($locale);
+        URL::defaults(['locale' => $locale]);
+
+        return $next($request)->cookie('locale', $locale, 60 * 24 * 365);
+    }
+}

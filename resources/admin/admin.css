@@ -1,0 +1,44 @@
+@font-face {
+    font-family: Hind;
+    src: url('../fonts/hind-siliguri-400-94d21abab9ce.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: Hind;
+    src: url('../fonts/hind-siliguri-600-7c1cdb8cfc3f.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+:root {
+    --bs-body-font-family: Hind, system-ui, sans-serif;
+    --bs-body-bg: #f3f7f7;
+    --bs-body-color: #102d3c;
+    --bs-body-line-height: 1.65;
+    --admin-teal: #085854;
+}
+h1, h2, .btn, .form-label, .nav-link { font-weight: 600; }
+a { color: var(--admin-teal); }
+.navbar { background: #092d3c; --bs-navbar-color: #ddeced; }
+.navbar-brand img { width: 140px; padding: 5px 8px; background: white; border-radius: 7px; }
+.navbar-nav .nav-link { padding-block: .7rem; }
+.navbar-nav .nav-link.active { color: #92f0d3; }
+.navbar .nav-link.disabled { color: #a5bac4; }
+.dropdown-menu { --bs-dropdown-bg: white; --bs-dropdown-link-disabled-color: #5b6771; }
+.dropdown-item { padding-block: .5rem; }
+.admin-login { min-height: 100svh; background: linear-gradient(#092d3c 38%, #f3f7f7 38%); }
+.login-panel { width: min(100%, 440px); }
+.form-control { background: white; min-height: 48px; }
+.btn-primary { --bs-btn-bg: var(--admin-teal); --bs-btn-border-color: var(--admin-teal); --bs-btn-hover-bg: #073e3b; --bs-btn-hover-border-color: #073e3b; }
+.preview-link { text-decoration: none; background: white; border: 1px solid #dbe5e7; }
+.preview-link:hover { border-color: var(--admin-teal); }
+:focus-visible { outline: 3px solid #d89c30; outline-offset: 3px; }
+@media (max-width: 1199px) {
+    .navbar-collapse { max-height: 75vh; overflow-y: auto; }
+}
+
+.seo-preview { overflow-wrap: anywhere; }
+.seo-preview[data-preview="snippet"] strong { color: #184ca3; }
+.seo-preview p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.seo-media { aspect-ratio: 1200/630; display: grid; place-items: center; background: #e8eff2; }
+.seo-media img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
