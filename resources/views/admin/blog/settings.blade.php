@@ -15,5 +15,5 @@
         <button class="btn btn-primary mt-3">{{ __('blog.save') }}</button>
     </form>
 </div>
-<script defer src="{{ asset('admin/blog.js') }}?v={{ filemtime(public_path('admin/blog.js')) }}"></script>
+<script defer src="{{ asset('admin-panel/blog.js') }}?v={{ filemtime(public_path('admin-panel/blog.js')) }}"></script>
 @endsection

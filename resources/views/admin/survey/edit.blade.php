@@ -123,6 +123,6 @@
         ];
     @endphp
     <script type="application/json" id="survey-editor-data">@json($editorData)</script>
-    <script defer src="{{ asset('admin/survey-editor.js') }}?v={{ filemtime(public_path('admin/survey-editor.js')) }}"></script>
+    <script defer src="{{ asset('admin-panel/survey-editor.js') }}?v={{ filemtime(public_path('admin-panel/survey-editor.js')) }}"></script>
 </div>
 @endsection

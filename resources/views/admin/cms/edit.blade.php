@@ -107,7 +107,7 @@
         </form>
     @endif
 </div>
-<script src="{{ asset('admin/visibility.js') }}" defer></script>
-<script src="{{ asset('admin/cms.js') }}" defer></script>
-<script src="{{ asset('admin/live-preview.js') }}" defer></script>
+<script src="{{ asset('admin-panel/visibility.js') }}" defer></script>
+<script src="{{ asset('admin-panel/cms.js') }}" defer></script>
+<script src="{{ asset('admin-panel/live-preview.js') }}" defer></script>
 @endsection

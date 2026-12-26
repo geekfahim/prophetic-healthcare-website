@@ -74,7 +74,7 @@
             </fieldset>
             <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ __('settings.save') }}</button>
         </form>
-        <script defer src="{{ asset('admin/welcome-audio.js') }}"></script>
+        <script defer src="{{ asset('admin-panel/welcome-audio.js') }}"></script>
     @endif
 </div>
 @endsection
