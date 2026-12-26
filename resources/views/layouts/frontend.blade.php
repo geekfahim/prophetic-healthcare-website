@@ -115,7 +115,11 @@
             @endforeach
         </ul></div>
     </div>
-    <div class="copy"><span>© {{ date('Y') }} {{ $brand }}</span><span>{{ config('prophetic.disclaimer.'.$locale) }}</span></div>
+    <div class="copy">
+        <span>© {{ date('Y') }} {{ $brand }}</span>
+        <span>{{ __('footer.developed_by') }} <a class="developer-credit" href="https://softocraft.com/">Softocraft</a></span>
+        <span class="footer-disclaimer">{{ config('prophetic.disclaimer.'.$locale) }}</span>
+    </div>
 </div></footer>
 <div class="floating-actions">
     @if ($welcomeAudio ?? null)

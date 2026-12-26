@@ -1629,6 +1629,15 @@ footer.site p {
   position: relative
 }
 
+.copy .developer-credit {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.copy .footer-disclaimer {
+  flex-basis: 100%;
+}
+
 /* floating buttons */
 .fab {
   position: fixed;
