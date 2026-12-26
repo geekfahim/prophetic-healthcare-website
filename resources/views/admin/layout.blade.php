@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex,nofollow">
     <title>@yield('title') · {{ config('prophetic.name') }}</title>
     @vite('resources/admin/admin.js', 'build/admin')
+    @stack('head')
 </head>
 <body>
     @auth('admin')

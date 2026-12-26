@@ -15,7 +15,8 @@
                 <p>{{ __('meta.survey') }}</p>
                 <p class="survey-note">{{ config('prophetic.signs_notice.'.$locale) }} {{ __('survey.notice') }}</p>
             </aside>
-            <div class="survey-panel" id="survey-panel" tabindex="-1">
+            <div class="survey-panel" id="survey-panel" tabindex="-1" data-csrf="{{ csrf_token() }}"
+                 data-error-text="{{ __('survey-editor.failure') }}" data-stale-text="{{ __('survey-editor.changed') }}">
                 <noscript>{{ __('survey.js') }}</noscript>
                 <div data-step="topics">
                     <h2>{{ __('survey.choose') }}</h2>
@@ -32,25 +33,32 @@
                     </div>
                 </div>
                 <div id="survey-topic" hidden></div>
+                <p id="survey-error" role="alert" hidden></p>
                 <form data-step="profile" hidden autocomplete="off" method="post">
-                    <h2 data-adult>{{ __('survey.intro') }}</h2>
+                    <h2 data-adult>{{ __('survey.begin') }}</h2>
                     <div data-child hidden>
                         <h2>{{ __('survey.guardian') }}</h2>
                         <p>{{ __('survey.adult') }}</p>
                     </div>
-                    <p>{{ __('survey.optional') }}</p>
-                    <div class="fld">
-                        <label for="survey-name">{{ __('survey.name') }}</label>
-                        <input id="survey-name" maxlength="80">
-                    </div>
-                    <div class="fld">
-                        <label for="survey-phone">{{ __('survey.phone') }}</label>
-                        <input id="survey-phone" type="tel" maxlength="22" aria-describedby="survey-error">
-                        <span id="survey-error" role="alert" hidden>{{ __('survey.invalid') }}</span>
-                    </div>
+                    @if ($cmsPreview)
+                        <p>{{ __('survey-editor.preview_anonymous') }}</p>
+                    @else
+                        <p>{{ __('survey-editor.contact_notice') }} <a href="{{ route('privacy') }}">{{ __('nav.privacy') }}</a></p>
+                        <fieldset class="survey-contact" data-contact-fields>
+                            <div class="fld">
+                                <label for="survey-name">{{ __('survey.name') }}</label>
+                                <input id="survey-name" name="name" maxlength="120" autocomplete="name" required>
+                            </div>
+                            <div class="fld">
+                                <label for="survey-phone">{{ __('survey.phone') }}</label>
+                                <input id="survey-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" required>
+                            </div>
+                            <label class="survey-consent"><input type="checkbox" name="consent" value="1" required> {{ __('survey-editor.contact_consent') }}</label>
+                        </fieldset>
+                    @endif
                     <div class="survey-actions">
                         <button class="btn btn-line" type="button" data-back>@include('pages.button-icon', ['icon' => 'back']) {{ __('survey.back') }}</button>
-                        <button class="btn btn-primary">@include('pages.button-icon', ['icon' => 'arrow']) {{ __('survey.begin') }}</button>
+                        <button class="btn btn-primary" type="submit">@include('pages.button-icon', ['icon' => 'arrow']) {{ __('survey.begin') }}</button>
                     </div>
                 </form>
                 <form data-step="questions" hidden method="post" autocomplete="off">
@@ -70,23 +78,24 @@
                     </div>
                 </form>
                 <div data-step="results" hidden>
-                    <h2>{{ __('survey.result') }}</h2>
+                    <h2>{{ __('survey-editor.assessment') }}</h2>
                     <p class="survey-disclaimer">{{ config('prophetic.signs_notice.'.$locale) }} {{ __('survey.notice') }}</p>
                     <div class="survey-totals">
-                        @foreach (['yes','no','unsure'] as $choice)
+                        <div><strong data-percentage></strong><span data-points></span> {{ __('survey-editor.scored_points') }}</div>
+                        @foreach (['yes','no'] as $choice)
                             <div><strong data-count="{{ $choice }}"></strong>{{ __('survey.'.$choice) }}</div>
                         @endforeach
                     </div>
-                    <h3>{{ __('survey.advice') }}</h3>
-                    <ul>
-                        @foreach (['none','uncertain','sleep_tip','body_tip','mind_tip','life_tip','care_tip','support_tip'] as $tip)
-                            <li data-tip="{{ $tip }}">{{ __('survey.'.$tip) }}</li>
-                        @endforeach
-                    </ul>
+                    <div class="survey-range" data-result-range>
+                        <h3 data-result-title></h3>
+                        <p data-result-description></p>
+                        <p data-result-recommendation></p>
+                    </div>
+                    <ul data-result-tips hidden></ul>
                     <details><summary>{{ __('survey.review') }}</summary><ol></ol></details>
                     <div class="survey-actions">
                         <a href="#doctor">{{ __('survey.doctor') }}</a>
-                        <a class="btn btn-primary" href="{{ route('contact') }}#bookForm">@include('pages.button-icon', ['icon' => 'calendar']) {{ __('ui.book') }}</a>
+                        <a class="btn btn-primary" data-result-cta hidden>@include('pages.button-icon', ['icon' => 'arrow']) <span></span></a>
                     </div>
                     <div class="survey-actions">
                         <button class="btn btn-line" type="button" data-back>@include('pages.button-icon', ['icon' => 'back']) {{ __('survey.edit') }}</button>

@@ -25,6 +25,7 @@ class WebsiteSetting extends Model
     {
         return [
             'layout' => [],
+            'blog' => ['image_id' => null],
             'welcome_audio' => WelcomeAudio::defaults(),
             'ruqyah_audio' => ['playlist' => null, 'recordings' => []],
             'survey' => [],

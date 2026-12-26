@@ -34,6 +34,8 @@ return [
                 'bn' => 'রাজিয়া সুলতানা রোড, মোহাম্মাদপুর, ঢাকা।',
                 'en' => 'Razia Sultana Road, Mohammadpur, Dhaka',
             ],
+            'map_url' => 'https://maps.app.goo.gl/eMMcjakvP6KRnZtk8',
+            'map_cid' => '1393325510605434312',
         ],
         'gazipur' => [
             'name' => [
@@ -44,6 +46,8 @@ return [
                 'bn' => 'ভূরুলিয়া, মারকাজ মসজিদ রোড, গাজীপুর।',
                 'en' => 'Bhurulia, Markaz Masjid Road, Gazipur',
             ],
+            'map_url' => 'https://maps.app.goo.gl/WKUyMhbUsGax7rWB9',
+            'map_cid' => '1367801514861955211',
             'hours' => ['bn' => 'সকাল ৯টা – রাত ৯টা', 'en' => '9 AM – 9 PM'],
         ],
     ],

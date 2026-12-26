@@ -2,132 +2,127 @@
 @section('title', __('survey-editor.title'))
 @section('content')
 <div class="container-lg py-4 py-md-5">
+    <a class="d-inline-block mb-3" href="{{ route('admin.survey.index') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ __('survey-editor.title') }}</a>
     <div class="d-flex gap-3 flex-wrap align-items-start justify-content-between mb-3">
         <div>
-            <h1 class="h3 mb-2">{{ __('survey-editor.title') }}</h1>
+            <h1 class="h3 mb-2">{{ \App\Services\SurveyDefinition::text($definition['title'], app()->getLocale()) }}</h1>
             <p class="text-body-secondary mb-0">{{ __('survey-editor.intro') }}</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             @foreach (['bn' => 'বাংলা', 'en' => 'English'] as $code => $name)
-                <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.survey.preview', $code) }}" target="_blank" rel="noopener">
+                <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.survey.preview', ['survey' => $survey, 'language' => $code]) }}" target="_blank" rel="noopener">
                     <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ __('cms.preview') }} · {{ $name }}
                 </a>
             @endforeach
         </div>
     </div>
-    @if (! $ready)
-        <div class="alert alert-warning" role="alert">{{ __('settings.pending') }}</div>
-    @else
-        @if (session('status'))<div class="alert alert-success" role="status">{{ session('status') }}</div>@endif
-        @if ($errors->any())
-            <div class="alert alert-danger" role="alert">
-                {{ __('survey-editor.invalid') }}
-                <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-            </div>
-        @endif
-        <form id="survey-editor" action="{{ route('admin.survey.update') }}" method="post">
-            @csrf
-            @method('PUT')
-            <input type="hidden" name="revision" value="{{ old('revision', $revision) }}">
-            <input type="hidden" name="definition">
-            <details class="bg-white border rounded-3 p-3 mb-3">
-                <summary class="fw-semibold"><i class="bi bi-list-check me-2" aria-hidden="true"></i>{{ __('survey-editor.shared_answers') }}</summary>
-                <p class="small text-body-secondary my-2">{{ __('survey-editor.shared_hint') }}</p>
-                <div data-shared-answers></div>
-                <button type="button" class="btn btn-outline-primary btn-sm mt-2" data-action="add-answer"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('survey-editor.add_answer') }}</button>
-            </details>
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h5 mb-0">{{ __('survey-editor.categories') }}</h2>
-                <button type="button" class="btn btn-outline-primary btn-sm" data-action="add-category"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('survey-editor.add_category') }}</button>
-            </div>
-            <div data-categories></div>
-            <div class="sticky-bottom bg-white border rounded-3 p-3 d-flex flex-wrap gap-2 align-items-center shadow-sm mt-3">
-                <span class="small text-body-secondary flex-grow-1" data-editor-status role="status"></span>
-                <button type="submit" name="action" value="draft" class="btn btn-outline-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ __('cms.save_draft') }}</button>
-                <button type="submit" name="action" value="publish" class="btn btn-primary"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{{ __('cms.publish') }}</button>
-            </div>
-        </form>
+    @if (session('status'))<p class="alert alert-success" role="status">{{ session('status') }}</p>@endif
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
+            {{ __('survey-editor.invalid') }}
+            <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
 
-        <template id="survey-category-template">
-            <details class="bg-white border rounded-3 p-3 mb-3" data-category>
-                <summary class="fw-semibold">
-                    <i class="bi bi-folder2 me-2" aria-hidden="true"></i><span data-category-title>{{ __('survey-editor.new_category') }}</span>
-                    <span class="badge text-bg-light ms-2" data-category-count></span>
-                </summary>
-                <div class="row g-2 mt-2">
-                    @include('admin.survey.localized-fields', ['label' => 'survey-editor.category_name', 'limit' => 100, 'multiline' => false])
-                </div>
-                <div class="d-flex flex-wrap gap-3 my-3">
-                    <label class="form-check form-switch"><input type="checkbox" class="form-check-input" data-visible> {{ __('survey-editor.visible') }}</label>
-                    <label class="form-check form-switch"><input type="checkbox" class="form-check-input" data-guardian> {{ __('survey-editor.guardian') }}</label>
-                </div>
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-action="add-question"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('survey-editor.add_question') }}</button>
-                    @include('admin.survey.row-actions')
-                </div>
-                <div data-questions></div>
-            </details>
-        </template>
+    <form id="survey-editor" action="{{ route('admin.survey.update', $survey) }}" method="post" novalidate>
+        @csrf
+        @method('PUT')
+        <input type="hidden" name="revision" value="{{ old('revision', $revision) }}">
+        <input type="hidden" name="definition">
+        <div class="bg-white border rounded-3 p-3 mb-4">
+            <div class="row g-2" data-survey-title>
+                @include('admin.survey.localized-fields', ['label' => 'survey-editor.survey_name', 'limit' => 100, 'multiline' => false])
+            </div>
+            <label class="form-check form-switch mt-3">
+                <input type="checkbox" class="form-check-input" data-guardian> {{ __('survey-editor.guardian') }}
+            </label>
+        </div>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">{{ __('survey-editor.questions') }}</h2>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-action="add-question"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('survey-editor.add_question') }}</button>
+        </div>
+        <div data-questions class="mb-4"></div>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h5 mb-0">{{ __('survey-editor.ranges') }}</h2>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-action="add-range"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('survey-editor.add_range') }}</button>
+        </div>
+        <p class="small text-body-secondary">{{ __('survey-editor.range_hint') }}</p>
+        <div data-ranges></div>
+        <div class="sticky-bottom bg-white border rounded-3 p-3 d-flex flex-wrap gap-2 align-items-center shadow-sm mt-3">
+            <span class="small text-body-secondary flex-grow-1" data-editor-status role="status"></span>
+            <button type="submit" name="action" value="draft" class="btn btn-outline-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>{{ __('cms.save_draft') }}</button>
+            <button type="submit" name="action" value="publish" class="btn btn-primary"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{{ __('cms.publish') }}</button>
+        </div>
+    </form>
 
-        <template id="survey-question-template">
-            <details class="bg-body-tertiary border rounded-3 p-2 p-md-3 mb-2" data-question>
-                <summary><span class="badge text-bg-light me-2" data-question-number></span><span data-question-title>{{ __('survey-editor.new_question') }}</span></summary>
-                <div class="row g-2 mt-2">
-                    @include('admin.survey.localized-fields', ['label' => 'survey-editor.question', 'limit' => 350, 'multiline' => true])
-                </div>
-                <label class="d-block mt-3">
+    <template id="survey-question-template">
+        <details class="bg-white border rounded-3 p-3 mb-2" data-question>
+            <summary><span class="badge text-bg-light me-2" data-question-number></span><span data-row-title>{{ __('survey-editor.new_question') }}</span></summary>
+            <div class="row g-2 mt-2" data-question-text>
+                @include('admin.survey.localized-fields', ['label' => 'survey-editor.question', 'limit' => 350, 'multiline' => true])
+            </div>
+            <div class="row g-2 my-3">
+                <label class="col-sm-4">
+                    <span class="form-label">{{ __('survey-editor.weight') }} · {{ app()->isLocale('bn') ? '১–১০০' : '1–100' }}</span>
+                    <input type="number" min="1" max="100" step="1" required class="form-control" data-weight>
+                </label>
+                <label class="col-sm-8">
                     <span class="form-label">{{ __('survey-editor.guidance') }}</span>
                     <select class="form-select" data-guidance>
+                        <option value="">{{ __('survey-editor.no_guidance') }}</option>
                         @foreach (\App\Services\SurveyDefinition::GUIDANCE as $key)
                             <option value="{{ $key }}">{{ __('survey-editor.guide_'.$key) }}</option>
                         @endforeach
                     </select>
                 </label>
-                <label class="form-check form-switch my-3"><input type="checkbox" class="form-check-input" data-custom-toggle> {{ __('survey-editor.custom_answers') }}</label>
-                <div data-custom-panel hidden>
-                    <div data-custom-answers></div>
-                    <button type="button" class="btn btn-outline-primary btn-sm mb-2" data-action="add-answer"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('survey-editor.add_answer') }}</button>
-                </div>
-                <div class="d-flex flex-wrap gap-2">
-                    @include('admin.survey.row-actions')
-                </div>
-            </details>
-        </template>
-
-        <template id="survey-answer-template">
-            <div class="bg-white border rounded-3 p-2 my-2" data-answer>
-                <div class="row g-2 align-items-end">
-                    @include('admin.survey.localized-fields', ['label' => 'survey-editor.answer_label', 'limit' => 120, 'multiline' => false, 'column' => 'col-sm-4'])
-                    <label class="col-sm-4">
-                        <span class="form-label small">{{ __('survey-editor.answer_kind') }}</span>
-                        <select class="form-select form-select-sm" data-kind>
-                            @foreach (\App\Services\SurveyDefinition::RESPONSES as $key)
-                                <option value="{{ $key }}">{{ __('survey.'.$key) }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                </div>
-                <div class="d-flex flex-wrap gap-2 mt-2">
-                    @include('admin.survey.row-actions', ['duplicate' => false])
-                </div>
             </div>
-        </template>
+            <div class="d-flex flex-wrap gap-2">@include('admin.survey.row-actions')</div>
+        </details>
+    </template>
 
-        @php
-            $oldPayload = old('definition');
-            $oldDefinition = is_string($oldPayload) ? json_decode($oldPayload, true) : null;
-            $editorDefinition = is_array($oldDefinition) ? $oldDefinition : $definition;
-            $editorLabels = [
-                'newCategory' => __('survey-editor.new_category'),
-                'newQuestion' => __('survey-editor.new_question'),
+    <template id="survey-range-template">
+        <details class="bg-white border rounded-3 p-3 mb-2" data-range>
+            <summary><span data-row-title>{{ __('survey-editor.range') }}</span></summary>
+            <div class="row g-2 my-3">
+                @foreach (['min' => 'minimum', 'max' => 'maximum'] as $field => $label)
+                    <label class="col-4">
+                        <span class="form-label">{{ __('survey-editor.'.$label) }}</span>
+                        <input type="number" min="0" max="100" step="0.01" required class="form-control" data-range-value="{{ $field }}">
+                    </label>
+                @endforeach
+                <label class="col-4">
+                    <span class="form-label">{{ __('survey-editor.color') }}</span>
+                    <input type="color" class="form-control form-control-color" data-range-value="color">
+                </label>
+            </div>
+            @foreach (['title' => ['result_title', 120], 'description' => ['description', 2000], 'recommendation' => ['recommendation', 2000], 'cta_text' => ['cta_text', 120]] as $field => [$label, $limit])
+                <div class="row g-2 mb-3" data-range-text="{{ $field }}">
+                    @include('admin.survey.localized-fields', ['label' => 'survey-editor.'.$label, 'limit' => $limit, 'multiline' => $limit > 120])
+                </div>
+            @endforeach
+            <label class="d-block mb-3">
+                <span class="form-label">{{ __('survey-editor.cta_url') }}</span>
+                <input type="text" inputmode="url" dir="ltr" maxlength="2048" class="form-control" data-range-value="cta_url">
+            </label>
+            <button type="button" class="btn btn-outline-danger btn-sm" data-action="remove" aria-label="{{ __('cms.remove') }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        </details>
+    </template>
+
+    @php
+        $oldPayload = old('definition');
+        $oldDefinition = is_string($oldPayload) ? json_decode($oldPayload, true) : null;
+        $editorData = [
+            'definition' => is_array($oldDefinition) ? $oldDefinition : $definition,
+            'labels' => [
+                'question' => __('survey-editor.new_question'),
+                'range' => __('survey-editor.range'),
                 'dirty' => __('survey-editor.unsaved'),
                 'remove' => __('survey-editor.remove_confirm'),
-                'answerMinimum' => __('survey-editor.answer_min'),
                 'required' => __('survey-editor.required'),
-            ];
-        @endphp
-        <script type="application/json" id="survey-editor-data">@json(['definition' => $editorDefinition, 'labels' => $editorLabels])</script>
-        <script defer src="{{ asset('admin/survey-editor.js') }}"></script>
-    @endif
+            ],
+        ];
+    @endphp
+    <script type="application/json" id="survey-editor-data">@json($editorData)</script>
+    <script defer src="{{ asset('admin/survey-editor.js') }}?v={{ filemtime(public_path('admin/survey-editor.js')) }}"></script>
 </div>
 @endsection

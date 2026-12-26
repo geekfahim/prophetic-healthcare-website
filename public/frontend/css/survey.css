@@ -28,11 +28,18 @@
 .survey progress{accent-color:var(--blue-2);width:100%;height:10px;margin-bottom:20px}
 .survey fieldset{border:0;min-width:0}
 .survey fieldset label{margin-bottom:10px}
+.survey .survey-contact .fld label{display:block;border:0;border-radius:0;min-height:0;padding:0;margin:0;background:none}
+.survey .survey-contact .survey-consent{align-items:flex-start;gap:10px;padding:12px;font-size:14px}
+.survey-consent input{accent-color:var(--blue-2);margin-top:4px}
 .survey fieldset label:has(:checked){border-color:#219780;background:#e1fbf5;color:#06544e;font-weight:600}
 .survey input[type=radio]{width:19px;height:19px;accent-color:#087666}
 .survey-totals{display:flex;gap:8px;margin:22px 0}
 .survey-totals div{flex:1;background:var(--sky);border-radius:14px;text-align:center;padding:12px 4px;font-size:14px;color:var(--navy)}
 .survey-totals strong{display:block;font-size:24px}
+.survey-range{border:1px solid var(--line);border-top:4px solid var(--result-accent,var(--blue-2));border-radius:14px;padding:16px;margin-bottom:20px}
+.survey-range h3{margin-bottom:8px;overflow-wrap:anywhere}
+.survey-range p{white-space:pre-line;overflow-wrap:anywhere}
+.survey-range p:last-child{margin-bottom:0}
 .survey :is(ol,ul){padding-left:22px;margin:14px 0}
 .survey summary,.survey-actions a:not(.btn){color:#125ebf;cursor:pointer;font-weight:600}
 #doctor{margin:24px auto 0;padding:16px 22px;background:white;border-left:4px solid #e1ae53;border-radius:6px}

@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\Admin\CmsPageController;
+use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\MediaAssetController;
 use App\Http\Controllers\Admin\PageSeoController;
 use App\Http\Controllers\Admin\RuqyahAudioController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SiteLayoutController;
+use App\Http\Controllers\Admin\SupplementController;
 use App\Http\Controllers\Admin\SurveyEditorController;
+use App\Http\Controllers\Admin\SurveyLeadController;
 use App\Http\Controllers\Admin\WebsiteSettingController;
 use App\Http\Controllers\Admin\WelcomeAudioController;
 use App\Http\Middleware\AdminLocale;
@@ -21,6 +24,18 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
 
     Route::middleware(['auth:admin', 'cache.headers:no_store;private'])->group(function () {
         Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::prefix('blog')->name('blog.')->controller(BlogPostController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/settings', 'imageSettings')->name('settings');
+            Route::put('/settings', 'updateImageSettings')->name('settings.update');
+            Route::get('/{post}/edit', 'edit')->whereNumber('post')->name('edit');
+            Route::put('/{post}', 'update')->whereNumber('post')->name('update');
+            Route::post('/{post}/unpublish', 'unpublish')->whereNumber('post')->name('unpublish');
+            Route::get('/{post}/preview/{language}', 'preview')->whereNumber('post')->whereIn('language', ['bn', 'en'])->name('preview');
+        });
+        Route::resource('supplements', SupplementController::class)->only(['index', 'create', 'store', 'edit', 'update']);
         Route::prefix('seo/pages')->name('seo.')->controller(PageSeoController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::prefix('{page}/{language}')
@@ -51,9 +66,20 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
                 ->middleware('throttle:120,1')->name('preview');
         });
         Route::prefix('survey')->name('survey.')->controller(SurveyEditorController::class)->group(function () {
-            Route::get('/', 'edit')->name('edit');
-            Route::put('/', 'update')->name('update');
-            Route::get('/preview/{language}', 'preview')->whereIn('language', ['bn', 'en'])->name('preview');
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::get('/leads', [SurveyLeadController::class, 'index'])->name('leads');
+            Route::post('/leads/data', [SurveyLeadController::class, 'data'])->middleware('throttle:90,1')->name('leads.data');
+            Route::prefix('{survey}')->where(['survey' => '[0-9]+', 'language' => 'bn|en'])->group(function () {
+                Route::get('/edit', 'edit')->name('edit');
+                Route::put('/', 'update')->name('update');
+                Route::post('/move', 'move')->name('move');
+                Route::post('/visibility', 'visibility')->name('visibility');
+                Route::post('/duplicate', 'duplicate')->name('duplicate');
+                Route::get('/preview/{language}', 'preview')->name('preview');
+                Route::post('/preview/{language}/score', 'previewScore')->middleware('throttle:60,1')->name('preview-score');
+                Route::get('/analytics', 'analytics')->name('analytics');
+            });
         });
         Route::prefix('media')->name('media.')->controller(MediaAssetController::class)->group(function () {
             Route::get('/', 'index')->name('index');

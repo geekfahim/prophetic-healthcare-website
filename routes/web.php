@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SurveyResponseController;
 use App\Http\Middleware\SetLocale;
 use App\Models\MediaAsset;
 use App\Services\SeoImage;
@@ -64,8 +65,16 @@ Route::prefix('{locale}')->whereIn('locale', config('prophetic.locales'))->middl
         Route::get($path, [PageController::class, 'show'])->name($page);
     }
 
+    Route::get('blog/{slug}', [PageController::class, 'showBlogPost'])
+        ->where('slug', '[a-z0-9-]{1,150}')->name('blog.post');
+
     Route::get('ruqyah-audio/titles', [PageController::class, 'ruqyahAudioTitles'])
         ->middleware('throttle:30,1')->name('ruqyah-audio.titles');
+
+    Route::post('ruqyah/self-diagnosis/{survey}/start', [SurveyResponseController::class, 'start'])
+        ->whereNumber('survey')->middleware('throttle:30,1')->name('survey.start');
+    Route::post('ruqyah/self-diagnosis/{survey}/result', [SurveyResponseController::class, 'submit'])
+        ->whereNumber('survey')->middleware('throttle:30,1')->name('survey.submit');
 
     Route::get('p/{slug}', [PageController::class, 'custom'])
         ->where('slug', '[a-z0-9-]{1,150}')->name('cms.page');

@@ -1,197 +1,162 @@
 (() => {
     const editor = document.querySelector('#survey-editor');
-    const { definition, labels } = JSON.parse(document.querySelector('#survey-editor-data').textContent);
-    const categories = editor.querySelector('[data-categories]');
-    const shared = editor.querySelector('[data-shared-answers]');
-    const status = editor.querySelector('[data-editor-status]');
-    const limits = { category: 15, question: 25, answer: 6 };
-    const blank = { bn: '', en: '' };
-    const rows = list => [...list.children];
+    if (!editor) return;
 
-    function createRow(type) {
+    const { definition, labels } = JSON.parse(document.querySelector('#survey-editor-data').textContent);
+    const surveyTitle = editor.querySelector('[data-survey-title]');
+    const questions = editor.querySelector('[data-questions]');
+    const ranges = editor.querySelector('[data-ranges]');
+    const status = editor.querySelector('[data-editor-status]');
+    const addQuestion = editor.querySelector('[data-action="add-question"]');
+    const rows = list => [...list.children];
+    const fields = node => [...node.querySelectorAll('[data-language]')];
+    const writeText = (node, text) => fields(node).forEach(field => {
+        field.value = text?.[field.dataset.language] ?? '';
+    });
+    const readText = node => Object.fromEntries(fields(node).map(field => [field.dataset.language, field.value.trim()]));
+
+    function rowTemplate(type) {
         return document.getElementById('survey-' + type + '-template').content.firstElementChild.cloneNode(true);
     }
 
-    function languageFields(row) {
-        return [...row.querySelectorAll('[data-language]')].filter(input => input.closest('[data-category],[data-question],[data-answer]') === row);
-    }
-
-    function populate(row, text = blank) {
-        languageFields(row).forEach(field => { field.value = text?.[field.dataset.language] ?? ''; });
-    }
-
-    function translated(row) {
-        return Object.fromEntries(languageFields(row).map(field => [field.dataset.language, field.value.trim()]));
-    }
-
-    function answerRow(answer = {}) {
-        const row = createRow('answer');
-        populate(row, answer.text);
-        row.querySelector('[data-kind]').value = answer.kind || 'yes';
-        return row;
-    }
-
     function questionRow(question = {}) {
-        const row = createRow('question');
-        populate(row, question.text);
-        row.querySelector('[data-guidance]').value = question.guidance || 'mind';
-        const answers = row.querySelector('[data-custom-answers]');
-        for (const answer of question.answers ?? []) answers.append(answerRow(answer));
-        const hasCustom = answers.childElementCount > 0;
-        row.querySelector('[data-custom-toggle]').checked = hasCustom;
-        row.querySelector('[data-custom-panel]').hidden = !hasCustom;
+        const row = rowTemplate('question');
+        if (question.id) row.dataset.id = question.id;
+        writeText(row.querySelector('[data-question-text]'), question.text);
+        row.querySelector('[data-weight]').value = question.weight ?? 1;
+        row.querySelector('[data-guidance]').value = question.guidance ?? '';
         return row;
     }
 
-    function categoryRow(category = {}) {
-        const row = createRow('category');
-        populate(row, category.title);
-        row.querySelector('[data-visible]').checked = category.visible ?? true;
-        row.querySelector('[data-guardian]').checked = category.guardian ?? false;
-        const questions = category.questions ?? [{}];
-        for (const question of questions) row.querySelector('[data-questions]').append(questionRow(question));
+    function rangeRow(range = {}) {
+        const row = rowTemplate('range');
+        if (range.id) row.dataset.id = range.id;
+        for (const node of row.querySelectorAll('[data-range-text]')) {
+            writeText(node, range[node.dataset.rangeText]);
+        }
+        for (const node of row.querySelectorAll('[data-range-value]')) {
+            node.value = range[node.dataset.rangeValue] ?? (node.type === 'color' ? '#225bb4' : '');
+        }
         return row;
-    }
-
-    function readAnswer(row) {
-        return { text: translated(row), kind: row.querySelector('[data-kind]').value };
     }
 
     function readQuestion(row) {
         return {
-            text: translated(row),
-            guidance: row.querySelector('[data-guidance]').value,
-            answers: row.querySelector('[data-custom-toggle]').checked ? rows(row.querySelector('[data-custom-answers]')).map(readAnswer) : [],
+            id: row.dataset.id ?? null,
+            text: readText(row.querySelector('[data-question-text]')),
+            weight: row.querySelector('[data-weight]').value,
+            guidance: row.querySelector('[data-guidance]').value || null,
         };
     }
 
-    function readCategory(row) {
-        return {
-            title: translated(row),
-            guardian: row.querySelector('[data-guardian]').checked,
-            visible: row.querySelector('[data-visible]').checked,
-            questions: rows(row.querySelector('[data-questions]')).map(readQuestion),
-        };
-    }
-
-    function rowKind(row) {
-        return ['category', 'question', 'answer'].find(type => row.hasAttribute('data-' + type));
-    }
-
-    function updateList(list, type, minimum) {
-        const items = rows(list);
-        items.forEach((row, index) => {
-            const controls = [...row.querySelectorAll('[data-action]')].filter(button => button.closest('[data-category],[data-question],[data-answer]') === row);
-            const disabled = { up: index === 0, down: index === items.length - 1, remove: items.length <= minimum, duplicate: items.length >= limits[type] };
-            for (const button of controls) {
-                if (button.dataset.action in disabled) button.disabled = disabled[button.dataset.action];
-            }
-        });
+    function readRange(row) {
+        const range = { id: row.dataset.id ?? null };
+        for (const node of row.querySelectorAll('[data-range-text]')) {
+            range[node.dataset.rangeText] = readText(node);
+        }
+        for (const node of row.querySelectorAll('[data-range-value]')) {
+            range[node.dataset.rangeValue] = node.value;
+        }
+        return range;
     }
 
     function refresh() {
-        updateList(categories, 'category', 1);
-        updateList(shared, 'answer', 2);
-        editor.querySelector('[data-action="add-category"]').disabled = categories.childElementCount >= limits.category;
-        editor.querySelector('[data-shared-answers]').parentElement.querySelector('[data-action="add-answer"]').disabled = shared.childElementCount >= limits.answer;
-        for (const category of rows(categories)) {
-            const questions = category.querySelector('[data-questions]');
-            const title = translated(category);
-            category.querySelector('[data-category-title]').textContent = title.bn || title.en || labels.newCategory;
-            category.querySelector('[data-category-count]').textContent = questions.childElementCount;
-            category.querySelector('[data-action="add-question"]').disabled = questions.childElementCount >= limits.question;
-            updateList(questions, 'question', 1);
-            rows(questions).forEach((question, index) => {
-                const text = translated(question);
-                const options = question.querySelector('[data-custom-answers]');
-                question.querySelector('[data-question-title]').textContent = text.bn || text.en || labels.newQuestion;
-                question.querySelector('[data-question-number]').textContent = index + 1;
-                question.querySelector('[data-action="add-answer"]').disabled = options.childElementCount >= limits.answer;
-                updateList(options, 'answer', 2);
-            });
-        }
+        const questionRows = rows(questions);
+        const rangeRows = rows(ranges);
+        addQuestion.disabled = questionRows.length >= 25;
+        questionRows.forEach((row, index) => {
+            const { text } = readQuestion(row);
+            row.querySelector('[data-row-title]').textContent = text.bn || text.en || labels.question;
+            row.querySelector('[data-question-number]').textContent = index + 1;
+            const disabled = { up: index === 0, down: index === questionRows.length - 1, remove: questionRows.length === 1, duplicate: addQuestion.disabled };
+            for (const button of row.querySelectorAll('[data-action]')) button.disabled = disabled[button.dataset.action];
+        });
+        rangeRows.forEach(row => {
+            const { title, min, max } = readRange(row);
+            const label = title.bn || title.en || labels.range;
+            row.querySelector('[data-row-title]').textContent = min !== '' && max !== '' ? label + ' · ' + min + '–' + max + '%' : label;
+            row.querySelector('[data-action="remove"]').disabled = rangeRows.length === 1;
+        });
     }
 
     function focusRow(row) {
-        if (row.tagName === 'DETAILS') row.open = true;
-        languageFields(row)[0]?.focus();
+        row.open = true;
+        row.querySelector('input, textarea')?.focus();
     }
 
-    function change() {
+    writeText(surveyTitle, definition.title);
+    editor.querySelector('[data-guardian]').checked = Boolean(definition.guardian);
+    for (const question of definition.questions ?? []) questions.append(questionRow(question));
+    if (!questions.firstElementChild) questions.append(questionRow());
+    for (const range of definition.ranges ?? []) ranges.append(rangeRow(range));
+    if (!ranges.firstElementChild) ranges.append(rangeRow({ min: 0, max: 100 }));
+    questions.firstElementChild.open = true;
+    refresh();
+
+    function changed() {
         status.textContent = labels.dirty;
         refresh();
     }
-
-    for (const entry of definition.answers ?? []) shared.append(answerRow(entry));
-    for (const entry of definition.categories ?? []) categories.append(categoryRow(entry));
-    if (!categories.firstElementChild) categories.append(categoryRow());
-    categories.firstElementChild.open = true;
-    refresh();
-
-    editor.addEventListener('input', change);
-    editor.addEventListener('change', event => {
-        if (!event.target.matches('[data-custom-toggle]')) return;
-        const question = event.target.closest('[data-question]');
-        const options = question.querySelector('[data-custom-answers]');
-        question.querySelector('[data-custom-panel]').hidden = !event.target.checked;
-        if (event.target.checked && !options.childElementCount) {
-            for (const answer of rows(shared).map(readAnswer)) options.append(answerRow(answer));
-        }
-        change();
-    });
+    editor.addEventListener('input', changed);
 
     editor.addEventListener('click', event => {
         const button = event.target.closest('[data-action]');
         if (!button || button.disabled) return;
-        const action = button.dataset.action;
-        const row = button.closest('[data-category],[data-question],[data-answer]');
-        if (action === 'add-category') {
-            categories.append(categoryRow());
-            focusRow(categories.lastElementChild);
-        } else if (action === 'add-question') {
-            const list = row.querySelector('[data-questions]');
-            list.append(questionRow());
-            focusRow(list.lastElementChild);
-        } else if (action === 'add-answer') {
-            const list = row ? row.querySelector('[data-custom-answers]') : shared;
-            list.append(answerRow());
-            focusRow(list.lastElementChild);
-        } else if (action === 'duplicate') {
-            const copy = rowKind(row) === 'category' ? categoryRow(readCategory(row)) : questionRow(readQuestion(row));
-            row.after(copy);
-            focusRow(copy);
-        } else if (action === 'remove') {
-            if (!window.confirm(labels.remove)) return;
-            const next = row.nextElementSibling ?? row.previousElementSibling;
-            row.remove();
-            if (next) focusRow(next);
-        } else if (action === 'up') {
-            row.previousElementSibling?.before(row);
-        } else if (action === 'down') {
-            row.nextElementSibling?.after(row);
+        const row = button.closest('[data-question],[data-range]');
+
+        switch (button.dataset.action) {
+            case 'add-question':
+                questions.append(questionRow());
+                focusRow(questions.lastElementChild);
+                break;
+            case 'add-range':
+                ranges.append(rangeRow());
+                focusRow(ranges.lastElementChild);
+                break;
+            case 'duplicate': {
+                const duplicate = questionRow({ ...readQuestion(row), id: null });
+                row.after(duplicate);
+                focusRow(duplicate);
+                break;
+            }
+            case 'remove': {
+                if (!window.confirm(labels.remove)) return;
+                const next = row.nextElementSibling ?? row.previousElementSibling;
+                row.remove();
+                next?.querySelector('summary')?.focus();
+                break;
+            }
+            case 'up':
+                row.previousElementSibling?.before(row);
+                row.querySelector('summary').focus();
+                break;
+            case 'down':
+                row.nextElementSibling?.after(row);
+                row.querySelector('summary').focus();
+                break;
         }
-        change();
-        if ((action === 'up' || action === 'down') && button.disabled) {
-            (row.querySelector('summary') ?? languageFields(row)[0])?.focus();
-        }
+        changed();
     });
 
     editor.addEventListener('submit', event => {
-        const required = [...editor.querySelectorAll('[data-language="bn"]')]
-            .find(field => !field.closest('[data-custom-panel][hidden]') && !field.value.trim());
-        if (required) {
+        const required = [...editor.querySelectorAll('[data-language="bn"]')].find(field =>
+            !field.closest('[data-range-text="cta_text"]') && !field.value.trim());
+        const invalid = required ?? [...editor.querySelectorAll('input')].find(field => !field.validity.valid);
+        if (invalid) {
             event.preventDefault();
-            for (let ancestor = required.parentElement; ancestor; ancestor = ancestor.parentElement) {
-                if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+            for (let node = invalid.parentElement; node && node !== editor; node = node.parentElement) {
+                if (node.tagName === 'DETAILS') node.open = true;
             }
-            status.textContent = labels.required;
-            required.focus();
+            if (required) status.textContent = labels.required;
+            else invalid.reportValidity();
+            invalid.focus();
             return;
         }
-
         editor.elements.definition.value = JSON.stringify({
-            categories: rows(categories).map(readCategory),
-            answers: rows(shared).map(readAnswer),
+            title: readText(surveyTitle),
+            guardian: editor.querySelector('[data-guardian]').checked,
+            questions: rows(questions).map(readQuestion),
+            ranges: rows(ranges).map(readRange),
         });
     });
 })();

@@ -8,7 +8,7 @@ const nav = document.getElementById('nav');
 const burger = document.getElementById('burger');
 
 const services = nav.querySelector('.services-menu');
-const mobile = matchMedia('(max-width: 1200px)');
+const mobile = matchMedia('(max-width: 1340px)');
 
 const summary = services?.querySelector('summary');
 let preview = false;

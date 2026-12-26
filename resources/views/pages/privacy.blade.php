@@ -5,5 +5,6 @@
 <section class="wrap page-content">
     <p>{{ $copy('privacy.language') }}</p>
     <p>{{ $copy('privacy.form') }}</p>
+    <p>{{ $copy('privacy.survey') }}</p>
 </section>
 @endsection

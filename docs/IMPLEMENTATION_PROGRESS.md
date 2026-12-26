@@ -6,3 +6,18 @@
 - The editor previews the default greeting, Media Library audio and selected MP3/WAV uploads before saving. Uploads are capped at 2 MB. Removing or replacing the active greeting keeps previous uploads available in Media Library.
 - Public playback uses native audio and loads the clip only when playback is attempted. Autoplay starts from an eligible interaction, and delayed playback can retry on the next interaction if the browser blocks it. Compact controls remember pause and mute preferences locally.
 - Applied the Media Library audio migration locally. Verified upload, detachment, Media Library reuse and page scope in isolated SQLite. Checked player delay, lazy loading, repeat suppression and mute persistence with a focused JavaScript harness. Verified routes and Blade compilation. The full test suite was not run.
+
+## Weighted Ruqyah surveys
+
+- Migrated the existing topics into independent surveys and kept the original settings for recovery. Existing questions start with weight 1 and a single neutral 0–100 result range. The public survey address and question layout remain in use.
+- The survey editor supports draft, bilingual preview, publishing, reordering, duplication and visibility. Configure Yes/No question weights from 1 to 100 and result ranges with bilingual copy, accent color and an optional CTA. Range endpoints are inclusive to two decimal places, with gaps and overlaps rejected.
+- The server validates every answer and calculates the weighted symptom assessment score against the version the visitor started. Draft previews do not record analytics. The dashboard reports starts, completions, completion rate, response counts by question and result distribution by publication.
+- Analytics retain aggregate counts and a temporary hashed attempt token for retry deduplication. Individual answers are not retained. Tokens expire after 24 hours and are pruned daily by Laravel's scheduler. Consented contact details and the final score are kept separately for follow-up.
+- Applied the migration locally. Verified legacy import, draft preview, publishing, scoring, validation, access control and retry-safe analytics in isolated SQLite. Checked the bilingual entry screen at mobile and desktop widths, Blade compilation and routes. The full test suite was not run.
+
+## Ruqyah survey follow-ups
+
+- Public survey starts require a name, Bangladeshi mobile number and consent to phone follow-up. The selected survey category is saved at the start, and the first successfully submitted assessment adds the server-calculated score and result. Draft preview does not collect contact details or save results.
+- The admin follow-up table uses DataTables with Bootstrap and server-side search and pagination. It displays call links and started/completed status. Individual answers remain out of storage, and older anonymous attempts are not converted into follow-up records.
+- Bangla and Latin digits use a locally served Noto Sans Bengali subset. The editor and analytics display the per-question value as Question Score.
+- Applied the follow-up migration locally. Verified consent, phone normalization, score persistence, admin access, search, pagination and preview isolation with focused checks. Built the Vite admin assets and checked the public form in the browser.

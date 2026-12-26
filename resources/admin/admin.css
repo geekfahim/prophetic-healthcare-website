@@ -1,4 +1,11 @@
 @font-face {
+    font-family: "Noto Sans Bengali Digits";
+    src: url('../fonts/noto-sans-bengali-digits-e810d941f01e.woff2') format('woff2');
+    font-weight: 400 600;
+    font-display: swap;
+    unicode-range: U+0030-0039, U+09E6-09EF;
+}
+@font-face {
     font-family: Hind;
     src: url('../fonts/hind-siliguri-400-94d21abab9ce.woff2') format('woff2');
     font-weight: 400;
@@ -11,7 +18,7 @@
     font-display: swap;
 }
 :root {
-    --bs-body-font-family: Hind, system-ui, sans-serif;
+    --bs-body-font-family: "Noto Sans Bengali Digits", Hind, system-ui, sans-serif;
     --bs-body-bg: #f3f7f7;
     --bs-body-color: #102d3c;
     --bs-body-line-height: 1.65;

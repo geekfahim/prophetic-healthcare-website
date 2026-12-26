@@ -1,4 +1,4 @@
-@php($withPhoto = ($serviceActions ?? false) || ! empty($cmsSnapshot['hero_image']) || in_array($page, ['about', 'contact', 'blog', 'branches', 'faq'], true))
+@php($withPhoto = ($serviceActions ?? false) || ! empty($cmsSnapshot['hero_image']) || isset($heroPhoto) || in_array($page, ['about', 'contact', 'blog', 'branches', 'faq'], true))
 <section class="phero">
     @include('pages.hero-particles')
     <div @class(['wrap', 'page-intro' => $withPhoto])>
@@ -20,6 +20,7 @@
                     <a class="btn btn-ghost" href="#service-overview">@include('pages.button-icon', ['icon' => 'down']) {{ $copy('detail.learn_more') }}</a>
                 </div>
             @endif
+            @yield('page-hero-actions')
         </div>
         @if (($serviceActions ?? false) && empty($cmsSnapshot['hero_image']))
             <div class="service-hero-illustration" aria-hidden="true">
@@ -27,7 +28,7 @@
             </div>
         @elseif ($withPhoto)
             <div class="page-photo">
-                <img src="{{ ($cmsSnapshot['hero_image'] ?? null) ? route('media.image', $cmsSnapshot['hero_image']) : asset('images/pages/'.$page.'.webp') }}" alt="{{ $cmsHeroAlt ?? '' }}" width="760" height="504" fetchpriority="high">
+                <img src="{{ ($cmsSnapshot['hero_image'] ?? null) ? route('media.image', $cmsSnapshot['hero_image']) : asset($heroPhoto ?? 'images/pages/'.$page.'.webp') }}" alt="{{ $cmsHeroAlt ?? '' }}" width="760" height="504" fetchpriority="high">
             </div>
         @endif
     </div>

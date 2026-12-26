@@ -4,7 +4,7 @@ return [
     'menus' => [
         'main' => [
             'home' => 'nav.home', 'about' => 'nav.about', 'services' => 'nav.services',
-            'ruqyah' => 'nav.ruqyah', 'survey' => 'nav.survey_short', 'hijama' => 'nav.hijama',
+            'survey' => 'nav.survey_short',
             'ruqyah-audio' => 'nav.ruqyah-audio', 'supplements' => 'nav.supplements',
             'blog' => 'nav.blog', 'contact' => 'nav.contact',
         ],

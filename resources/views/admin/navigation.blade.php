@@ -15,14 +15,14 @@
                 @foreach ([
                     'seo' => ['redirects', 'sitemap', 'global_seo'],
                     'website' => ['services'],
-                    'content' => ['blog', 'categories', 'faqs', 'testimonials', 'practitioners', 'branches'],
+                    'content' => ['categories', 'faqs', 'testimonials', 'practitioners', 'branches'],
                     'survey' => [],
                     'media' => [],
                     'settings' => ['integrations', 'users', 'permissions'],
                 ] as $group => $items)
                     <li class="nav-item dropdown">
                         @if ($items)
-                            <button @class(['nav-link dropdown-toggle', 'active' => request()->routeIs('admin.'.$group.'.*') || ($group === 'website' && request()->routeIs('admin.cms.*', 'admin.layout.*')) || ($group === 'settings' && request()->routeIs('admin.welcome-audio.*', 'admin.ruqyah-audio.*'))]) data-bs-toggle="dropdown" aria-expanded="false">{{ __('admin.'.$group) }}</button>
+                            <button @class(['nav-link dropdown-toggle', 'active' => request()->routeIs('admin.'.$group.'.*') || ($group === 'website' && request()->routeIs('admin.cms.*', 'admin.layout.*')) || ($group === 'content' && request()->routeIs('admin.supplements.*', 'admin.blog.*')) || ($group === 'settings' && request()->routeIs('admin.welcome-audio.*', 'admin.ruqyah-audio.*'))]) data-bs-toggle="dropdown" aria-expanded="false">{{ __('admin.'.$group) }}</button>
                             <ul class="dropdown-menu shadow-sm" data-bs-theme="light">
                                 @if ($group === 'seo')
                                     <li><a class="dropdown-item" href="{{ route('admin.seo.index') }}">{{ __('admin.overview') }}</a></li>
@@ -32,6 +32,11 @@
                                 @if ($group === 'website')
                                     <li><a class="dropdown-item" href="{{ route('admin.cms.index') }}">{{ __('admin.pages') }}</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.layout.edit') }}">{{ __('site-layout.title') }}</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                @endif
+                                @if ($group === 'content')
+                                    <li><a class="dropdown-item" href="{{ route('admin.blog.index') }}">{{ __('admin.blog') }}</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.supplements.index') }}">{{ __('supplement_admin.title') }}</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                 @endif
                                 @if ($group === 'settings')
@@ -48,7 +53,7 @@
                                 @endforeach
                             </ul>
                         @elseif ($group === 'survey')
-                            <a @class(['nav-link', 'active' => request()->routeIs('admin.survey.*')]) href="{{ route('admin.survey.edit') }}"><i class="bi bi-ui-checks me-1" aria-hidden="true"></i>{{ __('survey-editor.title') }}</a>
+                            <a @class(['nav-link', 'active' => request()->routeIs('admin.survey.*')]) href="{{ route('admin.survey.index') }}"><i class="bi bi-ui-checks me-1" aria-hidden="true"></i>{{ __('survey-editor.title') }}</a>
                         @elseif ($group === 'media')
                             <a @class(['nav-link', 'active' => request()->routeIs('admin.media.*')]) href="{{ route('admin.media.index') }}">{{ __('admin.media') }}</a>
                         @else
