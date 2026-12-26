@@ -22,7 +22,6 @@ class SessionController extends Controller
 
         return response()->view('admin.login', [
             'email' => $prefill ? config('admin.seed.email') : null,
-            'password' => $prefill ? config('admin.seed.password') : null,
         ])->header('Cache-Control', 'private, no-store');
     }
 

@@ -16,7 +16,7 @@
                     <input class="form-control @error($field) is-invalid @enderror"
                            type="{{ $field }}" id="{{ $field }}" name="{{ $field }}" required
                            autocomplete="{{ $autocomplete }}" maxlength="255"
-                           value="{{ $field === 'email' ? old('email', $email) : (old('email', $email) === $email ? $password : null) }}"
+                           @if ($field === 'email') value="{{ old('email', $email) }}" @endif
                            @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror>
                     @error($field)
                         <div class="invalid-feedback" role="alert" id="{{ $field }}-error">{{ $message }}</div>
