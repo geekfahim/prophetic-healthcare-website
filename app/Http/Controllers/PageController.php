@@ -30,7 +30,7 @@ class PageController extends Controller
         $locales = config('prophetic.locales');
         $locale = $request->cookie('locale');
         if (! in_array($locale, $locales, true)) {
-            $locale = $request->getPreferredLanguage($locales);
+            $locale = config('prophetic.default_locale');
         }
 
         return redirect()->route($page, ['locale' => $locale] + $request->query());
