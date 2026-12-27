@@ -67,7 +67,6 @@ class PageController extends Controller
             'page' => 'blog', 'locale' => $locale,
             'title' => BlogPost::text($article, 'seo_title', $locale) ?: $title.' — '.$brand,
             'description' => BlogPost::text($article, 'seo_description', $locale) ?: BlogPost::text($article, 'excerpt', $locale),
-            'indexable' => $article['indexable'] ?? true,
         ]);
 
         return $this->render($seo, snapshot: [], preview: $preview, blogPost: $post);
@@ -111,11 +110,24 @@ class PageController extends Controller
         $phone = $settings['contact']['phone'];
 
         $snapshot ??= CmsPage::forPublicPage($page, true)?->published ?? [];
+        $branchSnapshot = $page === 'branches' ? $snapshot : (CmsPage::forPublicPage('branches', true)?->published ?? []);
+        $branches = config('prophetic.branches');
+        foreach ($branches as $key => &$branch) {
+            foreach (['name', 'address', 'hours'] as $field) {
+                if (isset($branch[$field])) {
+                    $branch[$field][$locale] = CmsContent::copy($branchSnapshot, $locale, "prophetic.branches.$key.$field");
+                }
+            }
+        }
+        unset($branch);
         $pageUrl = fn (string $language, array $query = []) => route(
             $blogPost ? 'blog.post' : $page,
             ['locale' => $language] + ($blogPost ? ['slug' => $blogPost->slug] : ($slug === null ? [] : ['slug' => $slug])) + $query
         );
-        $imageIds = collect($snapshot['sections'] ?? [])->pluck('image')->push($snapshot['hero_image'] ?? null)->filter();
+        $imageIds = collect($snapshot['sections'] ?? [])->pluck('image')
+            ->push($snapshot['hero_image'] ?? null)
+            ->merge(collect($snapshot['regions'] ?? [])->pluck('images')->flatten())
+            ->filter()->unique();
         $media = $imageIds->isEmpty() ? collect() : MediaAsset::whereIn('id', $imageIds)->get()->keyBy('id');
         $hero = $media->get($snapshot['hero_image'] ?? '');
 
@@ -128,6 +140,14 @@ class PageController extends Controller
             'cmsPreview' => $preview,
             'welcomeAudio' => WelcomeAudio::forPage($settings['welcome_audio'], $page, $preview),
             'cmsMedia' => $media,
+            'cmsImage' => function (string $region, string $slot, string $default) use ($snapshot, $media, $locale): array {
+                $image = $media->get($snapshot['regions'][$region]['images'][$slot] ?? '');
+
+                return [
+                    'url' => $image ? route('media.image', $image->id) : asset($default),
+                    'alt' => $image?->{'alt_'.$locale} ?? $image?->alt_bn ?? '',
+                ];
+            },
             'cmsHeroAlt' => $hero ? ($hero->{'alt_'.$locale} ?? $hero->alt_bn ?? '') : null,
             'customTitle' => $slug !== null
                 ? (CmsContent::localized($snapshot['title'] ?? [], $locale) ?: $slug)
@@ -161,7 +181,7 @@ class PageController extends Controller
                 'massage' => route('massage'),
                 'supplements' => route('supplements'),
             ],
-            'branches' => config('prophetic.branches'),
+            'branches' => $branches,
             'phone' => $phone,
             'displayPhone' => $locale === 'bn'
                 ? strtr($phone, array_combine(range(0, 9), mb_str_split('০১২৩৪৫৬৭৮৯')))

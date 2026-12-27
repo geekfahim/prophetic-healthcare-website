@@ -25,6 +25,6 @@
             <h3><a href="{{ $link }}">{{ $articleTitle }}</a></h3>
         @endif
         <p>{{ \App\Models\BlogPost::text($snapshot, 'excerpt', $locale) }}</p>
-        <a class="more" href="{{ $link }}" aria-label="{{ __('blog.read_title', ['title' => $articleTitle]) }}">{{ __($archiveCard ? 'home.view_details' : 'blog.read') }} @include('pages.button-icon', ['icon' => 'arrow'])</a>
+        <a class="more" href="{{ $link }}" aria-label="{{ $copy('blog.read_title', ['title' => $articleTitle]) }}">{{ $copy($archiveCard ? 'home.view_details' : 'blog.read') }} @include('pages.button-icon', ['icon' => 'arrow'])</a>
     </div>
 </article>

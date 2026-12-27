@@ -1,5 +1,5 @@
 @php($withPhoto = ($serviceActions ?? false) || ! empty($cmsSnapshot['hero_image']) || isset($heroPhoto) || in_array($page, ['about', 'contact', 'blog', 'branches', 'faq'], true))
-<section class="phero">
+<section @include('pages.cms-style', ['slot' => 'hero']) class="phero">
     @include('pages.hero-particles')
     <div @class(['wrap', 'page-intro' => $withPhoto])>
         <div>
@@ -10,7 +10,7 @@
                     <a href="{{ route('home') }}#services">{{ __('nav.services') }}</a>
                     <span aria-hidden="true">/</span>
                 @endif
-                {{ $customTitle ?: __('nav.'.$page) }}
+                {{ $customTitle ?: $copy('nav.'.$page) }}
             </div>
             <h1>{{ $title }}</h1>
             @if ($description !== '')<p>{{ $description }}</p>@endif

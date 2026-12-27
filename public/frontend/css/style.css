@@ -4489,3 +4489,40 @@ main [id] {
     aspect-ratio: 4 / 3;
   }
 }
+
+/* Optional CMS overrides are scoped to the edited section. */
+:is(section, header, footer, div, nav)[data-cms-background] {
+  background: var(--cms-background);
+}
+
+:is(section, header, footer, div, nav)[data-cms-background-image] {
+  background-image: var(--cms-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+[data-cms-text],
+[data-cms-text] :is(h1, h2, h3, h4, p, li, strong, small, summary, cite, label, .ans, .lead, .eyebrow, .tag, .chip, .it) {
+  color: var(--cms-text);
+}
+
+[data-cms-text] :is(a:not(.btn), .crumb, .kicker) {
+  color: var(--cms-text);
+}
+
+[data-cms-accent] {
+  --blue-2: var(--cms-accent);
+  --mint: var(--cms-accent);
+  --text-yellow: var(--cms-accent);
+  accent-color: var(--cms-accent);
+}
+
+[data-cms-accent] .hero-word-rotate em {
+  background-image: linear-gradient(var(--cms-accent), var(--cms-accent));
+}
+
+[data-cms-background] .cta-band,
+.strip[data-cms-background] .box {
+  background: var(--cms-background);
+}

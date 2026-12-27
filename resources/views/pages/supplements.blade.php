@@ -10,7 +10,7 @@
 @section('page-hero-actions')
     <div class="service-hero-actions">
         <a class="btn btn-mint" href="#supplement-products">@include('pages.button-icon', ['icon' => 'down']) {{ $copy('supplement.browse') }}</a>
-        <a class="btn btn-ghost" href="{{ $orderUrl(__('supplement.general_message')) }}" target="_blank" rel="noopener noreferrer">@include('pages.wa-icon') {{ $copy('supplement.ask') }}</a>
+        <a class="btn btn-ghost" href="{{ $orderUrl($copy('supplement.general_message')) }}" target="_blank" rel="noopener noreferrer">@include('pages.wa-icon') {{ $copy('supplement.ask') }}</a>
     </div>
 @endsection
 
@@ -18,7 +18,7 @@
 <div class="supplement-page">
     @include('pages.page-hero', ['title' => $copy('supplement.title'), 'description' => $copy('meta.supplements'), 'heroPhoto' => 'images/services/supplements.webp'])
 
-    <section class="supplement-catalog" id="supplement-products" aria-labelledby="supplement-catalog-heading">
+    <section @include('pages.cms-style', ['slot' => 'products']) class="supplement-catalog" id="supplement-products" aria-labelledby="supplement-catalog-heading">
         <div class="wrap">
             <header class="supplement-catalog-heading">
                 <h2 id="supplement-catalog-heading">{{ $copy('supplement.products') }}</h2>
@@ -50,8 +50,8 @@
                             @if ($product->{'description_'.$locale})
                                 <p>{{ $product->{'description_'.$locale} }}</p>
                             @endif
-                            <a class="btn btn-primary" href="{{ $orderUrl(__('supplement.order_message', ['product' => $productName])) }}"
-                               target="_blank" rel="noopener noreferrer" aria-label="{{ __('supplement.order_label', ['product' => $productName]) }}">
+                            <a class="btn btn-primary" href="{{ $orderUrl($copy('supplement.order_message', ['product' => $productName])) }}"
+                               target="_blank" rel="noopener noreferrer" aria-label="{{ $copy('supplement.order_label', ['product' => $productName]) }}">
                                 @include('pages.wa-icon') {{ $copy('supplement.order') }}
                             </a>
                         </div>
@@ -61,7 +61,7 @@
         </div>
     </section>
 
-    <section class="supplement-order">
+    <section @include('pages.cms-style', ['slot' => 'ordering']) class="supplement-order">
         <div class="wrap supplement-order-layout">
             <div>
                 <h2>{{ $copy('supplement.how_to_order') }}</h2>

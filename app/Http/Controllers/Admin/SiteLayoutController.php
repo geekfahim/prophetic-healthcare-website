@@ -7,6 +7,7 @@ use App\Http\Controllers\PageController;
 use App\Models\CmsPage;
 use App\Models\MediaAsset;
 use App\Models\WebsiteSetting;
+use App\Services\CmsContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -19,8 +20,9 @@ class SiteLayoutController extends Controller
     {
         $ready = Schema::hasTable('website_settings');
         $content = WebsiteSetting::current()['layout'];
+        $used = collect($content['appearance'] ?? [])->pluck('background_image')->push($content['logo'] ?? null)->filter();
         $assets = $ready && Schema::hasTable('media_assets')
-            ? MediaAsset::images()->where(fn ($query) => $query->whereNull('archived_at')->orWhere('id', $content['logo'] ?? ''))
+            ? MediaAsset::images()->where(fn ($query) => $query->whereNull('archived_at')->orWhereIn('id', $used))
                 ->orderBy('label')->get(['id', 'label'])
             : collect();
 
@@ -53,7 +55,13 @@ class SiteLayoutController extends Controller
             'labels.*' => ['array:bn,en'],
             'labels.*.*' => ['nullable', 'string', 'max:120'],
             'menus' => ['required', 'array:'.implode(',', array_keys($menus))],
+            'appearance' => ['nullable', 'array:topbar,header,footer'],
+            'appearance.*' => ['array:background,text,accent,background_image'],
+            'appearance.*.background_image' => ['nullable', 'uuid', MediaAsset::imageExists()],
         ];
+        foreach (['background', 'text', 'accent'] as $color) {
+            $rules['appearance.*.'.$color] = ['nullable', 'string', CmsContent::COLOR_RULE];
+        }
 
         foreach ($menus as $group => $items) {
             $field = 'menus.'.$group;

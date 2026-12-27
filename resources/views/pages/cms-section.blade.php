@@ -5,7 +5,7 @@
     $image = $withImage ? ($cmsMedia[$section['image']] ?? null) : null;
     $withButton = $type['button'] && ! empty($section['url']) && $localized('label') !== '';
 @endphp
-<section @class(['bg-mist' => $section['background'] === 'mist', 'bg-navy' => $section['background'] === 'blue'])>
+<section @include('pages.cms-style', ['appearance' => $section['appearance'] ?? []]) @class(['bg-mist' => $section['background'] === 'mist', 'bg-navy' => $section['background'] === 'blue'])>
     <div @class(['wrap', 'split' => $withImage, 'rev' => $withImage && $section['layout'] === 'left'])>
         @if ($withImage)
             <div class="session-photo">

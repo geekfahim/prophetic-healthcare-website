@@ -21,3 +21,9 @@
 - The admin follow-up table uses DataTables with Bootstrap and server-side search and pagination. It displays call links and started/completed status. Individual answers remain out of storage, and older anonymous attempts are not converted into follow-up records.
 - Bangla and Latin digits use a locally served Noto Sans Bengali subset. The editor and analytics display the per-question value as Question Score.
 - Applied the follow-up migration locally. Verified consent, phone normalization, score persistence, admin access, search, pagination and preview isolation with focused checks. Built the Vite admin assets and checked the public form in the browser.
+
+## Existing page section editing
+
+- Pages now groups editable copy, Media Library image slots, backgrounds, text colors and accents by section. Default Blade layouts and existing translations apply when fields are empty. The live preview renders the same validated draft as the save and publish flow.
+- Shared header and footer appearance is managed through Site Layout. Branch names, addresses and hours are managed under Pages → Branches. Collection entries continue to use their existing blog, supplement, survey and Ruqyah audio editors.
+- The changes use existing CMS snapshots and settings, with no schema migration or new package. Verified both locale routes, built-in admin editors, draft isolation, publishing, and media and color validation with an isolated Laravel request harness.

@@ -2,6 +2,6 @@
     @forelse ($blogPosts ?? [] as $post)
         @include('pages.blog-card', ['post' => $post])
     @empty
-        <p>{{ __('blog.empty') }}</p>
+        <p>{{ $copy('blog.empty') }}</p>
     @endforelse
 </div>

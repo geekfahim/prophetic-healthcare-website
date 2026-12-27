@@ -40,6 +40,9 @@
             <input type="url" class="form-control" maxlength="500" name="sections[{{ $index }}][url]" value="{{ $section['url'] ?? '' }}">
         </label>
     </div>
+    <div class="mt-3">
+        @include('admin.cms.appearance', ['name' => "sections[$index][appearance]", 'values' => $section['appearance'] ?? []])
+    </div>
     <div class="d-flex flex-wrap gap-2 mt-3">
         @include('admin.cms.visibility', ['name' => "sections[$index][hidden]", 'hidden' => $section['hidden'] ?? false])
         @foreach (['up','down','duplicate','remove'] as $action)

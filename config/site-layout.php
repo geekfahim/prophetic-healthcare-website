@@ -23,5 +23,8 @@ return [
         'book' => 'ui.book', 'mobile_book' => 'nav.appointment',
         'footer_contact' => 'contact.shared', 'footer_links' => 'ui.links',
         'footer_branches' => 'nav.branches', 'footer_policies' => 'nav.policies',
+        'footer_contact_link' => 'nav.contact', 'footer_privacy' => 'nav.privacy',
+        'footer_terms' => 'nav.terms', 'footer_disclaimer' => 'nav.disclaimer',
+        'mobile_call' => 'ui.call', 'mobile_whatsapp' => 'ui.wa',
     ],
 ];

@@ -5,7 +5,7 @@
 @endpush
 
 @section('content')
-<section class="hero">
+<section @include('pages.cms-style', ['slot' => 'hero']) class="hero">
   @include('pages.hero-particles')
   <div class="wrap">
     <div>
@@ -19,8 +19,12 @@
             $copy('home.hero_heading_evil_eye'),
         ];
       @endphp
-      <h1 aria-label="{{ $copy('home.hero_heading_intro') . implode(', ', $heroTopics) . $copy('home.hero_heading_end') }}">
-        <span data-l="{{ $locale }}">{{ $copy('home.hero_heading_intro') }}<span class="hero-word-rotate" aria-hidden="true">@foreach ($heroTopics as $topic)<em>{{ $topic }}</em>@endforeach</span>{{ $copy('home.hero_heading_end') }}</span>
+      @php
+        $heroIntro = rtrim($copy('home.hero_heading_intro')).' ';
+        $heroEnd = ' '.ltrim($copy('home.hero_heading_end'));
+      @endphp
+      <h1 aria-label="{{ $heroIntro . implode(', ', $heroTopics) . $heroEnd }}">
+        <span data-l="{{ $locale }}">{{ $heroIntro }}<span class="hero-word-rotate" aria-hidden="true">@foreach ($heroTopics as $topic)<em>{{ $topic }}</em>@endforeach</span>{{ $heroEnd }}</span>
       </h1>
       <p class="lead">{{ $copy('home.hijama_shar_i_ruqyah_and_massage_therapy') }}</p>
       <div class="ctas">
@@ -37,23 +41,24 @@
       <div class="main"><img src="{{ ($cmsSnapshot['hero_image'] ?? null) ? route('media.image', $cmsSnapshot['hero_image']) : asset('frontend/img/ruqyah_session_mic.png') }}" alt="{{ $cmsHeroAlt ?? $copy('home.ruqyah_scene') }}" width="1122" height="1402" fetchpriority="high"></div>
       <div class="badge b2"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></b><span data-l="{{ $locale }}">{{ $copy('home.100_shar_i_br_method_0') }}<br>{{ $copy('home.100_shar_i_br_method_2') }}</span></div>
       <div class="badge"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></b><span data-l="{{ $locale }}">{{ $copy('home.your_details_br_stay_private_0') }}<br>{{ $copy('home.your_details_br_stay_private_2') }}</span></div>
-      <div class="mini hero-carousel" data-hero-carousel role="group" aria-label="{{ __('home.hero_carousel_label') }}">
+      <div class="mini hero-carousel" data-hero-carousel role="group" aria-label="{{ $copy('home.hero_carousel_label') }}">
           @foreach ([
               ['frontend/img/hijama-cups.webp', 'home.hijama_cups'],
               ['frontend/img/golden-quran.webp', 'home.golden_quran'],
               ['images/services/acupuncture.webp', 'home.acupuncture_equipment'],
               ['images/services/fire.webp', 'home.fire_cupping_equipment'],
           ] as [$image, $label])
-              <img src="{{ asset($image) }}" alt="{{ $copy($label) }}" decoding="async"
+              @php($slide = $cmsImage('hero', ['hijama', 'quran', 'acupuncture', 'fire'][$loop->index], $image))
+              <img src="{{ $slide['url'] }}" alt="{{ $slide['alt'] ?: $copy($label) }}" decoding="async"
                    @class(['hero-carousel-slide', 'is-active' => $loop->first, 'is-acupuncture' => $loop->index === 2])
                    @unless($loop->first) aria-hidden="true" @endunless>
           @endforeach
           <div class="hero-carousel-controls" hidden>
-              <button type="button" data-carousel-pause aria-label="{{ __('home.hero_carousel_pause') }}" aria-pressed="false">
+              <button type="button" data-carousel-pause aria-label="{{ $copy('home.hero_carousel_pause') }}" aria-pressed="false">
                   <span data-pause-icon aria-hidden="true">Ⅱ</span>
                   <span data-play-icon aria-hidden="true" hidden>▶</span>
               </button>
-              <button type="button" data-carousel-next aria-label="{{ __('home.hero_carousel_next') }}">@include('pages.button-icon', ['icon' => 'arrow'])</button>
+              <button type="button" data-carousel-next aria-label="{{ $copy('home.hero_carousel_next') }}">@include('pages.button-icon', ['icon' => 'arrow'])</button>
           </div>
       </div>
     </div>
@@ -61,7 +66,7 @@
   <div class="wave"></div>
 </section>
 
-<section class="strip" style="padding:0 0 10px">
+<section @include('pages.cms-style', ['slot' => 'trust', 'baseStyle' => 'padding:0 0 10px']) class="strip">
   <div class="wrap"><div class="box rv">
     <div class="it"><b>{{ $copy('home.shar_i_method') }}</b><span>{{ $copy('home.quran_amp_authentic_hadith') }}</span></div>
     <div class="it"><b>{{ $copy('home.free_consultation') }}</b><span>{{ $copy('home.first_15_20_minutes') }}</span></div>
@@ -76,7 +81,7 @@
 
   @switch($item['key'])
     @case('services')
-      <section id="services">
+      <section @include('pages.cms-style', ['slot' => 'services']) id="services">
         <div class="wrap">
           <div class="sec-head center rv"><div class="eyebrow">{{ $copy('home.our_services') }}</div><h2>{{ $copy('home.sunnah_based_care_with_the_same_attention') }}</h2><p>{{ $copy('home.before_every_session_we_listen_to_your') }}</p></div>
       {{--    <p class="notice service-notice">{{ config('prophetic.signs_notice.'.$locale) }}</p>--}}
@@ -97,7 +102,7 @@
               ] as [$key, $title, $url, $icon])
                   <article class="treatment rv">
                       <div class="treatment-photo">
-                          <img src="{{ asset('images/services/'.$key.'.webp') }}" alt="" width="448" height="276" loading="lazy">
+                          <img src="{{ $cmsImage('services', $key, 'images/services/'.$key.'.webp')['url'] }}" alt="" width="448" height="276" loading="lazy">
                       </div>
                       <div class="treatment-body">
                           <div class="treatment-index" aria-hidden="true">
@@ -109,7 +114,7 @@
                           <h3><a href="{{ $url }}">{{ $copy('home.'.$title) }}</a></h3>
                           <p>{{ $copy('home.'.$key.'_info') }}</p>
                           <ul>
-                              @foreach (__('home.'.$key.'_points') as $point)
+                              @foreach (preg_split('/\R/u', $copy('home.'.$key.'_points'), -1, PREG_SPLIT_NO_EMPTY) as $point)
                                   <li>{{ $point }}</li>
                               @endforeach
                           </ul>
@@ -124,11 +129,11 @@
       @break
 
     @case('care')
-      <section class="bg-mist">
+      <section @include('pages.cms-style', ['slot' => 'care']) class="bg-mist">
         <div class="wrap abt">
           <div class="practitioner-portrait rv">
-            @include('pages.practitioner-photo')
-            <div class="seal"><strong>{{ __('about.raqi_moin_uddin') }}</strong><small>{{ __('about.ruqyah_practitioner_gazipur') }}</small></div>
+            @include('pages.practitioner-photo', ['portraitRegion' => 'care'])
+            <div class="seal"><strong>{{ $copy('about.raqi_moin_uddin') }}</strong><small>{{ $copy('about.ruqyah_practitioner_gazipur') }}</small></div>
           </div>
           <div class="rv">
             <div class="eyebrow">{{ $copy('home.why_choose_us') }}</div>
@@ -147,7 +152,7 @@
       @break
 
     @case('concerns')
-      <section>
+      <section @include('pages.cms-style', ['slot' => 'concerns'])>
         <div class="wrap">
           <div class="sec-head center rv"><div class="eyebrow">{{ $copy('home.what_we_help_with') }}</div><h2>{{ $copy('home.are_you_experiencing_any_of_these') }}</h2></div>
       {{--    <p class="notice">{{ config('prophetic.signs_notice.'.$locale) }}</p>--}}
@@ -160,7 +165,7 @@
       @break
 
     @case('daily')
-      <section class="bg-mist">
+      <section @include('pages.cms-style', ['slot' => 'daily']) class="bg-mist">
         <div class="wrap">
           <div class="sec-head center rv"><div class="eyebrow">{{ $copy('home.at_home_too') }}</div><h2>{{ $copy('home.daily_practice_alongside_treatment') }}</h2><p>{{ $copy('home.so_you_can_continue_care_between_sessions') }}</p></div>
           <div class="grid g3">
@@ -169,14 +174,14 @@
             <div class="card rv" id="supplements"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5-6"/></svg></div><h3>{{ $copy('home.ruqyah_supplements') }}</h3><p>{{ $copy('home.natural_supplements_in_the_prophetic_medicine_tradition') }}</p>
               <a class="service-enquiry" href="{{ route('supplements') }}">{{ $copy('supplement.browse') }}</a></div>
             <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></div><h3>{{ $copy('home.self_diagnosis') }}</h3><p>{{ $copy('home.check_common_signs_to_get_an_initial') }}</p>
-              <a class="service-enquiry" href="{{ route('survey') }}">{{ __('survey.open') }} <span class=""></span></a></div>
+              <a class="service-enquiry" href="{{ route('survey') }}">{{ $copy('survey.open') }} <span class=""></span></a></div>
           </div>
         </div>
       </section>
       @break
 
     @case('transparency')
-      <section>
+      <section @include('pages.cms-style', ['slot' => 'transparency'])>
         <div class="wrap">
           <div class="sec-head center rv"><div class="eyebrow">{{ $copy('home.transparency') }}</div><h2>{{ $copy('home.how_long_might_it_take') }}</h2><p>{{ $copy('home.everyone_s_case_is_different_this_is') }}</p></div>
           <div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));max-width:900px;margin-inline:auto">
@@ -188,7 +193,7 @@
       @break
 
     @case('process')
-      <section class="bg-mist">
+      <section @include('pages.cms-style', ['slot' => 'process']) class="bg-mist">
         <div class="wrap">
           <div class="sec-head center rv"><div class="eyebrow">{{ $copy('home.how_it_works') }}</div><h2>{{ $copy('home.a_simple_four_step_process') }}</h2></div>
           <div class="steps2">
@@ -202,12 +207,12 @@
       @break
 
     @case('verse')
-      <section class="bg-navy" style="position:relative;overflow:hidden">
+      <section @include('pages.cms-style', ['slot' => 'verse', 'baseStyle' => 'position:relative;overflow:hidden']) class="bg-navy">
         <div style="position:absolute;inset:0;background:url({{ asset('frontend/assets/pattern.svg') }}) 0 0/360px;opacity:.5"></div>
         <div class="wrap quote rv" style="position:relative">
           <div class="q-ar"><span lang="ar" dir="rtl" class="ar">وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ</span></div>
           <p>{{ $copy('home.and_we_send_down_of_the_quran') }}</p>
-          <cite>{{ __('ui.verse') }}</cite>
+          <cite>{{ $copy('ui.verse') }}</cite>
         </div>
       </section>
       @break
@@ -247,7 +252,7 @@
         </div>
       @endenv
 
-      <section id="experiences">
+      <section @include('pages.cms-style', ['slot' => 'experiences']) id="experiences">
         <div class="wrap">
           <div class="sec-head center rv"><div class="eyebrow">{{ $copy('home.patient_experiences') }}</div><h2>{{ $copy('home.hear_it_from_them') }}</h2><p>{{ $copy('home.our_youtube_playlist_has_video_reviews_from') }}</p></div>
           <div style="text-align:center" class="rv"><a class="btn btn-primary" href="{{ $social['reviews'] }}" target="_blank" rel="noopener">@include('pages.button-icon', ['icon' => 'play']) {{ $copy('home.watch_video_reviews') }}</a></div>
@@ -256,11 +261,11 @@
       @break
 
     @case('blog')
-      <section class="blog-preview" aria-labelledby="blog-title">
+      <section @include('pages.cms-style', ['slot' => 'blog']) class="blog-preview" aria-labelledby="blog-title">
         <div class="wrap">
           <div class="blog-heading">
             <div>
-              <div class="eyebrow">{{ __('nav.blog') }}</div>
+              <div class="eyebrow">{{ $copy('nav.blog') }}</div>
               <h2 id="blog-title">{{ $copy('home.guides') }}</h2>
             </div>
             <a class="btn btn-line" href="{{ route('blog') }}">@include('pages.button-icon', ['icon' => 'arrow']) {{ $copy('home.all_guides') }}</a>
@@ -271,7 +276,7 @@
       @break
 
     @case('faq')
-      <section class="bg-mist">
+      <section @include('pages.cms-style', ['slot' => 'faq']) class="bg-mist">
         <div class="wrap faq-split">
           <div class="rv">
             <div class="eyebrow">{{ $copy('home.faq') }}</div>
@@ -293,7 +298,7 @@
       @break
 
     @case('booking')
-      <section>
+      <section @include('pages.cms-style', ['slot' => 'booking'])>
         <div class="wrap"><div class="cta-band rv"><h2>{{ $copy('home.book_today_with_trust_in_allah') }}</h2><p>{{ $copy('home.start_with_a_free_15_20_minute') }}</p><div class="row">
       <a class="btn btn-mint" href="{{ route('contact') }}">@include('pages.button-icon', ['icon' => 'calendar']) {{ $copy('home.book_appointment') }}</a>
       <a class="btn btn-ghost" id="ctaWa" href="{{ $whatsapp }}" target="_blank" rel="noopener">@include('pages.wa-icon') {{ $copy('home.chat_on_whatsapp') }}</a></div></div></div>

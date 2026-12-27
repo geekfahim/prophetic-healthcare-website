@@ -20,6 +20,17 @@
                 @method('PUT')
                 <div class="bg-white border rounded-3 p-3 p-md-4">
                     <details class="border-bottom pb-3 mb-3">
+                        <summary class="h5">{{ __('cms.appearance') }}</summary>
+                        <p class="text-body-secondary">{{ __('cms.color_hint') }}</p>
+                        @foreach (['topbar', 'header', 'footer'] as $region)
+                            <fieldset class="border rounded-3 p-3 mb-3">
+                                <legend class="h6 float-none w-auto">{{ __('cms.regions.'.$region) }}</legend>
+                                @include('admin.cms.appearance', ['name' => "appearance[$region]", 'values' => old('appearance.'.$region, $content['appearance'][$region] ?? [])])
+                                @include('admin.cms.image-picker', ['name' => "appearance[$region][background_image]", 'selected' => old('appearance.'.$region.'.background_image', $content['appearance'][$region]['background_image'] ?? null), 'label' => __('cms.background_image')])
+                            </fieldset>
+                        @endforeach
+                    </details>
+                    <details class="border-bottom pb-3 mb-3">
                         <summary class="h5">{{ __('site-layout.labels') }}</summary>
                         <label class="d-block my-3">
                             <span class="form-label">{{ __('site-layout.logo') }}</span>

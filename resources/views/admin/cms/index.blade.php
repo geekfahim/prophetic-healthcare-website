@@ -8,7 +8,10 @@
     @else
         <div class="row g-4 mt-2">
             <div class="col-lg-8">
-                <h2 class="h5">{{ __('cms.existing') }}</h2>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="h5 mb-0">{{ __('cms.existing') }}</h2>
+                    <a href="{{ route('admin.layout.edit') }}">{{ __('site-layout.title') }}</a>
+                </div>
                 <div class="list-group mb-4">
                     @foreach ($builtIns as $key => $path)
                         <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ route('admin.cms.edit', $key) }}">

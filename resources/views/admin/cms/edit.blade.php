@@ -1,7 +1,10 @@
 @extends('admin.layout')
 @section('title', __('admin.pages'))
 @section('content')
-@php($draft = $page->draft ?? [])
+@php
+    $draft = $page->draft ?? [];
+    $shownFields = [];
+@endphp
 <div class="container-xl py-4 py-md-5">
     <a href="{{ route('admin.cms.index') }}">← {{ __('admin.pages') }}</a>
     <h1 class="mt-2">{{ $page->built_in ? __('nav.'.$page->key) : ($draft['title']['bn'] ?? $page->key) }}</h1>
@@ -32,36 +35,42 @@
                 @endforeach
             </div>
         @endif
-        @if ($page->key !== 'survey')
-            <label class="d-block mb-4">
-                <span class="form-label">{{ __('cms.hero_image') }}</span>
-                <select name="hero_image" class="form-select">
-                    <option value="">{{ __('cms.default') }}</option>
-                    @foreach ($assets as $asset)
-                        <option value="{{ $asset->id }}" @selected(old('hero_image', $draft['hero_image'] ?? null) === $asset->id)>{{ $asset->label }}</option>
+        <h2 class="h5">{{ __('cms.existing_sections') }}</h2>
+        <p class="text-body-secondary">{{ __('cms.copy_hint') }}</p>
+        <p class="text-body-secondary">{{ __('cms.color_hint') }}</p>
+        <p><a href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">{{ __('cms.media_upload') }} ↗</a></p>
+        @foreach ($regions as $region => $definition)
+            <details class="border rounded-3 mb-3 p-3">
+                <summary class="h6 mb-0">{{ __('cms.regions.'.$region) }}</summary>
+                <div class="pt-3">
+                    @include('admin.cms.appearance', ['name' => "regions[$region]", 'values' => old('regions.'.$region, $draft['regions'][$region] ?? [])])
+                    @include('admin.cms.image-picker', ['name' => "regions[$region][background_image]", 'selected' => old('regions.'.$region.'.background_image', $draft['regions'][$region]['background_image'] ?? null), 'label' => __('cms.background_image')])
+                    @if ($region === 'hero')
+                        @include('admin.cms.image-picker', ['name' => 'hero_image', 'selected' => old('hero_image', $draft['hero_image'] ?? null), 'label' => __('cms.hero_image')])
+                    @endif
+                    @foreach ($definition['images'] ?? [] as $image => $label)
+                        @include('admin.cms.image-picker', ['name' => "regions[$region][images][$image]", 'selected' => old("regions.$region.images.$image", $draft['regions'][$region]['images'][$image] ?? null), 'label' => __($label)])
                     @endforeach
-                </select>
-            </label>
-        @endif
-        @if ($fields)
-            <details class="mb-4">
-                <summary class="h5">{{ __('cms.copy') }}</summary>
-                <p class="text-body-secondary">{{ __('cms.copy_hint') }}</p>
-                @foreach ($fields as $fieldIndex => $key)
-                    <fieldset class="mb-3 border-bottom pb-3">
-                        <legend class="fs-6">{{ __($key, [], app()->getLocale()) }}</legend>
-                        <div class="row g-3">
-                            @foreach (['bn' => 'বাংলা', 'en' => 'English'] as $code => $language)
-                                <label class="col-md-6">
-                                    <span class="form-label">{{ $language }}</span>
-                                    <textarea name="copy[{{ $code }}][{{ $fieldIndex }}]" class="form-control" rows="2" maxlength="4000" placeholder="{{ __($key, [], $code) }}">{{ old('copy.'.$code.'.'.$fieldIndex, $draft['copy'][$code][$key] ?? '') }}</textarea>
-                                </label>
-                            @endforeach
-                        </div>
-                    </fieldset>
-                @endforeach
+                    @foreach (array_diff(array_unique($definition['copy'] ?? []), $shownFields) as $key)
+                        @php
+                            $fieldIndex = array_search($key, $fields, true);
+                            $shownFields[] = $key;
+                        @endphp
+                        <fieldset class="mt-3 border-top pt-2">
+                            <legend class="fs-6 float-none mb-1">{{ \Illuminate\Support\Str::limit(\App\Services\CmsContent::defaultText($key, app()->getLocale()), 100) }}</legend>
+                            <div class="row g-2">
+                                @foreach (['bn' => 'বাংলা', 'en' => 'English'] as $code => $language)
+                                    <label class="col-md-6">
+                                        <span class="form-label small">{{ $language }}</span>
+                                        <textarea name="copy[{{ $code }}][{{ $fieldIndex }}]" class="form-control" rows="2" maxlength="4000" placeholder="{{ \App\Services\CmsContent::defaultText($key, $code) }}">{{ old('copy.'.$code.'.'.$fieldIndex, $draft['copy'][$code][$key] ?? '') }}</textarea>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                    @endforeach
+                </div>
             </details>
-        @endif
+        @endforeach
         @if ($page->key === 'home')
             <h2 class="h5">{{ __('cms.home_sections') }}</h2>
             <div id="cms-home-sections" class="mb-4">

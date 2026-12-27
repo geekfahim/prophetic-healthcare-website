@@ -46,11 +46,16 @@ class CmsPageController extends Controller
     {
         $page = $this->page($key);
         $fields = $page->built_in ? CmsContent::fields($key) : [];
+        $regions = CmsContent::regions($key);
         $assets = MediaAsset::images()->whereNull('archived_at')->orderBy('label')->get(['id', 'label']);
-        $archived = collect($page->draft['sections'] ?? [])->pluck('image')->push($page->draft['hero_image'] ?? null)->filter()->diff($assets->modelKeys());
+        $archived = collect($page->draft['sections'] ?? [])->pluck('image')
+            ->push($page->draft['hero_image'] ?? null)
+            ->merge(collect($page->draft['regions'] ?? [])->pluck('background_image'))
+            ->merge(collect($page->draft['regions'] ?? [])->pluck('images')->flatten())
+            ->filter()->diff($assets->modelKeys());
         $assets = $assets->merge(MediaAsset::images()->whereIn('id', $archived)->get(['id', 'label']));
 
-        return view('admin.cms.edit', compact('page', 'fields', 'assets'));
+        return view('admin.cms.edit', compact('page', 'fields', 'assets', 'regions'));
     }
 
     public function update(Request $request, string $key): RedirectResponse
@@ -101,7 +106,7 @@ class CmsPageController extends Controller
 
     private function snapshot(Request $request, CmsPage $page, bool $preview = false): array
     {
-        $data = $request->validate([
+        $rules = [
             'title' => ['nullable', 'array:bn,en'],
             'title.bn' => [Rule::requiredIf(! $preview && ! $page->built_in), 'nullable', 'string', 'max:160'],
             'title.en' => ['nullable', 'string', 'max:160'],
@@ -114,7 +119,9 @@ class CmsPageController extends Controller
             'home_sections.*.key' => ['required', 'distinct', Rule::in(array_keys(config('cms.home_sections')))],
             'home_sections.*.hidden' => ['required', 'boolean'],
             'sections' => ['nullable', 'array', 'max:30'],
-            'sections.*' => ['array:type,background,layout,hidden,title,body,image,label,url,items'],
+            'sections.*' => ['array:type,background,layout,hidden,title,body,image,label,url,items,appearance'],
+            'sections.*.appearance' => ['nullable', 'array:background,text,accent'],
+            'sections.*.appearance.*' => ['nullable', 'string', CmsContent::COLOR_RULE],
             'sections.*.type' => ['required', Rule::in(array_keys(config('cms.sections')))],
             'sections.*.background' => ['required', Rule::in(config('cms.backgrounds'))],
             'sections.*.layout' => ['required', Rule::in(config('cms.layouts'))],
@@ -130,20 +137,43 @@ class CmsPageController extends Controller
             'sections.*.label' => ['nullable', 'array:bn,en'],
             'sections.*.label.*' => ['nullable', 'string', 'max:100'],
             'sections.*.url' => ['nullable', 'url:http,https', 'max:500'],
-        ]);
+        ];
+        $regions = CmsContent::regions($page->key);
+        $rules['regions'] = ['nullable', 'array:'.implode(',', array_keys($regions))];
+        foreach ($regions as $region => $definition) {
+            $prefix = 'regions.'.$region;
+            $rules[$prefix] = ['array:background,text,accent,background_image,images'];
+            foreach (['background', 'text', 'accent'] as $color) {
+                $rules[$prefix.'.'.$color] = ['nullable', 'string', CmsContent::COLOR_RULE];
+            }
+            $rules[$prefix.'.background_image'] = ['nullable', 'uuid', MediaAsset::imageExists()];
+            if (! empty($definition['images'])) {
+                $rules[$prefix.'.images'] = ['array:'.implode(',', array_keys($definition['images']))];
+                $rules[$prefix.'.images.*'] = ['nullable', 'uuid', MediaAsset::imageExists()];
+            } else {
+                $rules[$prefix.'.images'] = ['missing'];
+            }
+        }
+        $data = $request->validate($rules);
         $draft = [
             'title' => $data['title'] ?? [],
             'hero_image' => $data['hero_image'] ?? null,
             'sections' => array_values($data['sections'] ?? []),
+            'regions' => $data['regions'] ?? [],
+            'copy' => $page->draft['copy'] ?? [],
         ];
         if ($page->key === 'home') {
             $draft['home_sections'] = array_values($data['home_sections'] ?? []);
         }
         foreach (config('prophetic.locales') as $locale) {
             foreach (CmsContent::fields($page->key) as $index => $field) {
-                $value = $data['copy'][$locale][$index] ?? null;
-                if ($value !== null) {
-                    $draft['copy'][$locale][$field] = $value;
+                if (array_key_exists($index, $data['copy'][$locale] ?? [])) {
+                    $value = $data['copy'][$locale][$index];
+                    if ($value === null) {
+                        unset($draft['copy'][$locale][$field]);
+                    } else {
+                        $draft['copy'][$locale][$field] = $value;
+                    }
                 }
             }
         }

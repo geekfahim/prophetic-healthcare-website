@@ -2,7 +2,7 @@
 
 @section('content')
 @include('pages.page-hero', ['title' => $copy('faq.frequently_asked_questions'), 'description' => $copy('faq.answers_to_common_questions_write_to_us')])
-<section><div class="wrap" style="max-width:860px"><div class="faq">
+<section @include('pages.cms-style', ['slot' => 'content'])><div class="wrap" style="max-width:860px"><div class="faq">
     <details open class="rv"><summary>{{ $copy('faq.how_soon_does_hijama_help') }}</summary><div class="ans">{{ $copy('faq.it_depends_on_the_problem_complex_cases') }}</div></details>
     <details class="rv"><summary>{{ $copy('faq.how_much_does_hijama_cost') }}</summary><div class="ans">{{ $copy('faq.we_keep_costs_modest_and_they_vary') }}</div></details>
     <details class="rv"><summary>{{ $copy('faq.how_long_does_ruqyah_take') }}</summary><div class="ans">{{ $copy('faq.some_need_2_3_sessions_others_5') }}</div></details>
