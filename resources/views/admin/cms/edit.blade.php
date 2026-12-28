@@ -34,6 +34,20 @@
                     </label>
                 @endforeach
             </div>
+            <fieldset class="border rounded-3 p-3 mb-4">
+                <legend class="h6 float-none w-auto">{{ __('admin.seo') }}</legend>
+                <input type="hidden" name="search_indexable" value="0">
+                <label class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="search_indexable" value="1" @checked(old('search_indexable', $draft['search_indexable'] ?? false))>
+                    <span class="form-check-label">{{ __('seo.allow_indexing') }}</span>
+                </label>
+                @foreach (['bn' => 'বাংলা', 'en' => 'English'] as $code => $language)
+                    <label class="d-block mb-2">
+                        <span class="form-label">{{ __('seo.description') }} · {{ $language }}</span>
+                        <textarea name="search_description[{{ $code }}]" class="form-control" rows="2" maxlength="500">{{ old('search_description.'.$code, $draft['search_description'][$code] ?? '') }}</textarea>
+                    </label>
+                @endforeach
+            </fieldset>
         @endif
         <h2 class="h5">{{ __('cms.existing_sections') }}</h2>
         <p class="text-body-secondary">{{ __('cms.copy_hint') }}</p>

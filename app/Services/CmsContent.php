@@ -94,4 +94,21 @@ class CmsContent
     {
         return $values[$locale] ?? $values['bn'] ?? '';
     }
+
+    public static function searchDescription(array $snapshot, string $locale): string
+    {
+        $manual = self::localized($snapshot['search_description'] ?? [], $locale);
+        if (filled($manual)) {
+            return $manual;
+        }
+
+        foreach ($snapshot['sections'] ?? [] as $section) {
+            $body = self::localized($section['body'] ?? [], $locale);
+            if (empty($section['hidden']) && filled($body)) {
+                return \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($body), 160);
+            }
+        }
+
+        return self::localized($snapshot['title'] ?? [], $locale);
+    }
 }

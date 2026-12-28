@@ -52,6 +52,19 @@ if (form) {
         updateImage();
     });
     upload.addEventListener('change', updateImage);
+    form.querySelector('[data-seo-autofill]')?.addEventListener('click', () => {
+        for (const field of ['title', 'description']) {
+            const base = fields[field];
+            const social = fields['og_' + field];
+            const twitter = fields['twitter_' + field];
+            if (!base.value.trim()) base.value = base.placeholder;
+            if (!social.value.trim()) social.value = base.value;
+            if (!twitter.value.trim()) twitter.value = social.value;
+        }
+        const status = form.querySelector('[data-seo-autofill-status]');
+        status.textContent = status.dataset.complete;
+        render();
+    });
     form.addEventListener('input', render);
     updateImage();
 }

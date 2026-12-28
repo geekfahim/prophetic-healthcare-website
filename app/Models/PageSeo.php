@@ -6,6 +6,7 @@ use App\Services\SeoImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PageSeo extends Model
 {
@@ -45,22 +46,54 @@ class PageSeo extends Model
 
     public function fallbackImage(): ?array
     {
-        if ($this->page === 'home') {
-            return null;
+        $settings = WebsiteSetting::current();
+        $homeImage = $this->page === 'home' ? null : self::publicRecord(['page' => 'home', 'locale' => $this->locale])?->shareImage();
+        if ($homeImage) {
+            return $homeImage;
         }
 
-        return self::publicRecord(['page' => 'home', 'locale' => $this->locale])?->shareImage();
+        $globalId = $settings['seo']['image_id'];
+        if ($globalId && Storage::disk('local')->exists(MediaAsset::path($globalId))) {
+            $media = MediaAsset::images()->find($globalId);
+
+            return [
+                'url' => route('media.image', $globalId),
+                'alt' => ($media?->{'alt_'.$this->locale} ?: $media?->alt_bn) ?: $settings['general']['name_'.$this->locale],
+            ];
+        }
+
+        $path = match ($this->page) {
+            'about', 'blog', 'branches', 'contact', 'faq', 'hijama', 'massage', 'ruqyah' => 'images/pages/'.$this->page.'.webp',
+            'acupuncture', 'supplements' => 'images/services/'.$this->page.'.webp',
+            'ruqyah-audio' => 'images/services/audio.webp',
+            default => null,
+        };
+
+        return $path ? ['url' => asset($path), 'type' => 'image/webp', 'alt' => $this->defaultTitle()]
+            : ['url' => asset('frontend/assets/logo.png'), 'type' => 'image/png', 'alt' => $settings['general']['name_'.$this->locale]];
     }
 
     public function defaultTitle(): string
     {
         $brand = WebsiteSetting::current()['general']['name_'.$this->locale];
 
-        return __('nav.'.$this->page, [], $this->locale).' — '.$brand;
+        $heading = __('page-search.'.$this->page.'.0', [], $this->locale);
+        if ($heading === 'page-search.'.$this->page.'.0') {
+            $heading = __('nav.'.$this->page, [], $this->locale);
+        }
+
+        if (Str::contains($heading, $brand)) {
+            return $heading;
+        }
+
+        return $this->page === 'home' ? $brand.' — '.$heading : $heading.' — '.$brand;
     }
 
     public function defaultDescription(): string
     {
-        return __('meta.'.$this->page, [], $this->locale);
+        $key = 'page-search.'.$this->page.'.1';
+        $description = __($key, [], $this->locale);
+
+        return $description === $key ? __('meta.'.$this->page, [], $this->locale) : $description;
     }
 }

@@ -4,6 +4,14 @@
 <div class="container-xl py-4 py-md-5">
     <h1>{{ __('seo.pages') }}</h1>
     <p class="text-body-secondary">{{ __('seo.intro') }}</p>
+    <div class="border bg-white rounded-3 p-3 mb-4">
+        <p class="mb-2">{{ __('seo.automatic_summary') }}</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.search.edit') }}">{{ __('admin.global_seo') }}</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('search.sitemap') }}">{{ __('admin.sitemap') }}</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('search.robots') }}">robots.txt</a>
+        </div>
+    </div>
     <dl class="row g-0 bg-white border rounded-3 mb-4">
         @foreach (['total' => count($pages) * count(config('prophetic.locales')), 'edited' => $records->flatten()->count(), 'excluded' => $records->flatten()->where('indexable', false)->count()] as $key => $value)
             <div class="col-4 p-3">

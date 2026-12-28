@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SurveyResponseController;
 use App\Http\Middleware\SetLocale;
 use App\Models\MediaAsset;
@@ -56,6 +57,9 @@ Route::get('/frontend/fonts/{file}', function (string $file) {
     ]);
 })->where('file', '[a-z0-9-]+\.woff2')->withoutMiddleware('web');
 
+Route::get('sitemap.xml', [SearchController::class, 'sitemap'])->name('search.sitemap');
+Route::get('robots.txt', [SearchController::class, 'robots'])->name('search.robots');
+
 Route::get('/', [PageController::class, 'redirect']);
 Route::get('/contact-us', [PageController::class, 'redirect'])->defaults('page', 'contact');
 Route::post('/contact-us', [InquiryController::class, 'store'])->middleware('throttle:5,1')->name('inquiry.store');
@@ -84,3 +88,5 @@ Route::prefix('{locale}')->whereIn('locale', config('prophetic.locales'))->middl
 });
 
 require __DIR__.'/admin.php';
+
+Route::fallback([SearchController::class, 'legacy']);

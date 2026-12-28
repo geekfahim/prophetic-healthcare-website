@@ -11,6 +11,15 @@ class BlogPost extends Model
 {
     public const DEFAULT_IMAGE = 'images/pages/blog.webp';
 
+    public const SEARCH_FIELDS = [
+        'seo_title' => 160,
+        'seo_description' => 320,
+        'og_title' => 160,
+        'og_description' => 320,
+        'twitter_title' => 160,
+        'twitter_description' => 320,
+    ];
+
     protected $fillable = ['slug', 'draft', 'published', 'published_at', 'revision'];
 
     protected function casts(): array

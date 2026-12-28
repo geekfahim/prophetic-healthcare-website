@@ -4,10 +4,30 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     @include('pages.metadata')
-    <link rel="canonical" href="{{ $pageUrl($locale) }}">
-    @foreach (['bn' => 'bn', 'en' => 'en', 'x-default' => 'bn'] as $tag => $language)
-        <link rel="alternate" hreflang="{{ $tag }}" href="{{ $pageUrl($language) }}">
-    @endforeach
+    <link rel="canonical" href="{{ $canonical }}">
+    @if (count($alternates) > 1)
+        @foreach ($alternates + ['x-default' => $alternates[config('prophetic.default_locale')] ?? reset($alternates)] as $tag => $href)
+            <link rel="alternate" hreflang="{{ $tag }}" href="{{ $href }}">
+        @endforeach
+    @endif
+    @if ($indexable)
+        @include('pages.structured-data')
+    @endif
+    @if (! $cmsPreview && $searchSettings['verification'])
+        <meta name="google-site-verification" content="{{ $searchSettings['verification'] }}">
+    @endif
+    @if (! $cmsPreview && $page !== 'survey' && $searchSettings['measurement_id'])
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $searchSettings['measurement_id'] }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag('js', new Date());
+            gtag('config', @json($searchSettings['measurement_id']), {
+                page_location: @json($canonical),
+                page_referrer: ''
+            });
+        </script>
+    @endif
     <link rel="icon" href="{{ asset('frontend/assets/favicon.png') }}">
     <link rel="preload" href="{{ asset('frontend/fonts/hind-siliguri-400-94d21abab9ce.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('frontend/css/style.css') }}?v={{ filemtime(public_path('frontend/css/style.css')) }}">

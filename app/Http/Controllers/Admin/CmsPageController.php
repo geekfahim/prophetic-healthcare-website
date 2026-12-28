@@ -36,7 +36,7 @@ class CmsPageController extends Controller
         $page = CmsPage::create([
             'key' => $data['key'],
             'built_in' => false,
-            'draft' => ['title' => ['bn' => $data['title']]],
+            'draft' => ['title' => ['bn' => $data['title']], 'search_indexable' => true],
         ]);
 
         return to_route('admin.cms.edit', $page->key);
@@ -110,6 +110,9 @@ class CmsPageController extends Controller
             'title' => ['nullable', 'array:bn,en'],
             'title.bn' => [Rule::requiredIf(! $preview && ! $page->built_in), 'nullable', 'string', 'max:160'],
             'title.en' => ['nullable', 'string', 'max:160'],
+            'search_indexable' => ['nullable', 'boolean'],
+            'search_description' => ['nullable', 'array:bn,en'],
+            'search_description.*' => ['nullable', 'string', 'max:500'],
             'hero_image' => ['nullable', 'uuid', MediaAsset::imageExists()],
             'copy' => ['nullable', 'array:bn,en'],
             'copy.*' => ['array'],
@@ -164,6 +167,10 @@ class CmsPageController extends Controller
         ];
         if ($page->key === 'home') {
             $draft['home_sections'] = array_values($data['home_sections'] ?? []);
+        }
+        if (! $page->built_in) {
+            $draft['search_indexable'] = (bool) ($data['search_indexable'] ?? false);
+            $draft['search_description'] = $data['search_description'] ?? [];
         }
         foreach (config('prophetic.locales') as $locale) {
             foreach (CmsContent::fields($page->key) as $index => $field) {

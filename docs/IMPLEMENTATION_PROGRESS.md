@@ -27,3 +27,16 @@
 - Pages now groups editable copy, Media Library image slots, backgrounds, text colors and accents by section. Default Blade layouts and existing translations apply when fields are empty. The live preview renders the same validated draft as the save and publish flow.
 - Shared header and footer appearance is managed through Site Layout. Branch names, addresses and hours are managed under Pages → Branches. Collection entries continue to use their existing blog, supplement, survey and Ruqyah audio editors.
 - The changes use existing CMS snapshots and settings, with no schema migration or new package. Verified both locale routes, built-in admin editors, draft isolation, publishing, and media and color validation with an isolated Laravel request harness.
+
+## SEO discovery and answer-ready content
+
+- The bilingual sitemap lists canonical built-in pages, published indexable articles, and published custom pages with indexing enabled. Robots.txt advertises the sitemap. Paginated blog URLs have their own canonical, and localized alternatives exclude noindex variants.
+- FAQ answers are shared between the visible FAQ and JSON-LD. Structured data also describes the organization, branch locations, services, breadcrumbs and articles using existing site content.
+- SEO → Global SEO manages the Search Console verification token, optional Analytics measurement ID, fallback social image and legacy 301 redirects. Analytics stays disabled until configured and is omitted from the survey page and admin previews.
+- Verified sitemap parsing, bilingual metadata, noindex exclusion, JSON-LD, global settings and safe 301 routing in isolated SQLite. Existing public routes remain in place. No database migration or new package was needed.
+
+## Automatic SEO defaults
+
+- All 16 built-in pages have distinct Bangla and English search titles and descriptions. Open Graph and Twitter fields inherit these defaults, with page, home and global share-image overrides and a built-in image fallback.
+- Page SEO can fill empty fields for editing, while saved titles, descriptions and index controls take priority. Blog posts inherit metadata from their title and excerpt and can override social fields by language. Newly created CMS pages become indexable when published by default and generate a description from the first visible text section.
+- Site and service structured data use the existing Dhaka and Gazipur branch information. Verified all 32 localized built-in pages, custom page descriptions, published blog overrides, noindex behavior and sitemap output. Google verification, sitemap submission and Business Profile ownership are live-site steps.

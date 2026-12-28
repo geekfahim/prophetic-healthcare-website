@@ -82,7 +82,7 @@ class BlogPostController extends Controller
             'source_url' => ['nullable', 'url:http,https', 'max:2048'],
             'indexable' => ['required', 'boolean'],
         ];
-        foreach (['title' => 160, 'excerpt' => 350, 'body' => 40000, 'category' => 80, 'image_alt' => 160, 'seo_title' => 160, 'seo_description' => 320] as $field => $limit) {
+        foreach (['title' => 160, 'excerpt' => 350, 'body' => 40000, 'category' => 80, 'image_alt' => 160] + BlogPost::SEARCH_FIELDS as $field => $limit) {
             $rules[$field] = ['nullable', 'array:bn,en'];
             $rules[$field.'.bn'] = ['nullable', 'string', 'max:'.$limit];
             $rules[$field.'.en'] = ['nullable', 'string', 'max:'.$limit];
@@ -101,7 +101,7 @@ class BlogPostController extends Controller
                 throw ValidationException::withMessages(['slug' => __('blog.slug_locked')]);
             }
 
-            $draft = collect($data)->only(['title', 'excerpt', 'body', 'category', 'image_alt', 'source_url', 'seo_title', 'seo_description', 'indexable'])->all();
+            $draft = collect($data)->only(['title', 'excerpt', 'body', 'category', 'image_alt', 'source_url', 'indexable', ...array_keys(BlogPost::SEARCH_FIELDS)])->all();
             $draft['image_id'] = $id ?? (empty($data['remove_image']) ? ($record->draft['image_id'] ?? null) : null);
             $record->fill(['slug' => $data['slug'], 'draft' => $draft, 'revision' => (int) $record->revision + 1]);
             if ($publish) {

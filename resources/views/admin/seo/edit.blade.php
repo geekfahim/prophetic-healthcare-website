@@ -22,6 +22,11 @@
     <form id="page-seo" enctype="multipart/form-data" action="{{ route('admin.seo.update', [$seo->page, $seo->locale]) }}" method="POST">
         @csrf
         @method('PUT')
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <button type="button" class="btn btn-outline-primary" data-seo-autofill><i class="bi bi-magic me-1" aria-hidden="true"></i>{{ __('seo.autofill') }}</button>
+            <span class="small text-body-secondary">{{ __('seo.autofill_hint') }}</span>
+            <span class="visually-hidden" role="status" data-seo-autofill-status data-complete="{{ __('seo.autofill_done') }}"></span>
+        </div>
         <div class="row g-3">
             @foreach (['search' => ['title','description'], 'social' => ['og_title','og_description','twitter_title','twitter_description']] as $section => $fields)
                 <div class="col-lg-6">

@@ -48,17 +48,25 @@
                 @endforeach
                 <details class="bg-white border rounded-3 p-3 p-md-4 mb-3">
                     <summary class="h5 mb-0">{{ __('blog.seo') }}</summary>
+                    <p class="text-body-secondary mt-2">{{ __('seo.blog_fallback') }}</p>
                     @foreach (['bn' => 'বাংলা', 'en' => 'English'] as $code => $label)
-                        <div class="mt-3">
-                            <label class="d-block mb-2">
-                                <span class="form-label">{{ __('blog.seo_title') }} · {{ $label }}</span>
-                                <input class="form-control" lang="{{ $code }}" name="seo_title[{{ $code }}]" maxlength="160" value="{{ old('seo_title.'.$code, $post->draft['seo_title'][$code] ?? '') }}">
-                            </label>
-                            <label class="d-block">
-                                <span class="form-label">{{ __('blog.seo_description') }} · {{ $label }}</span>
-                                <textarea class="form-control" lang="{{ $code }}" name="seo_description[{{ $code }}]" maxlength="320" rows="2">{{ old('seo_description.'.$code, $post->draft['seo_description'][$code] ?? '') }}</textarea>
-                            </label>
-                        </div>
+                        <fieldset class="border-top pt-3 mb-3">
+                            <legend class="fs-6">{{ $label }}</legend>
+                            @foreach (\App\Models\BlogPost::SEARCH_FIELDS as $field => $limit)
+                                @php
+                                    $fieldLabel = str_starts_with($field, 'seo_') ? 'blog.'.$field : 'seo.'.$field;
+                                    $value = old($field.'.'.$code, $post->draft[$field][$code] ?? '');
+                                @endphp
+                                <label class="d-block mb-2">
+                                    <span class="form-label">{{ __($fieldLabel) }}</span>
+                                    @if (str_ends_with($field, '_title'))
+                                        <input class="form-control" lang="{{ $code }}" name="{{ $field }}[{{ $code }}]" maxlength="{{ $limit }}" value="{{ $value }}">
+                                    @else
+                                        <textarea class="form-control" lang="{{ $code }}" name="{{ $field }}[{{ $code }}]" maxlength="{{ $limit }}" rows="2">{{ $value }}</textarea>
+                                    @endif
+                                </label>
+                            @endforeach
+                        </fieldset>
                     @endforeach
                     <input type="hidden" name="indexable" value="0">
                     <label class="form-check form-switch mt-3">

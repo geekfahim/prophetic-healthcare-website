@@ -43,12 +43,14 @@ class PageController extends Controller
         return $this->render(PageSeo::publicRecord($criteria) ?? new PageSeo($criteria));
     }
 
-    public function alias(string $locale, string $slug): View
+    public function alias(Request $request, string $locale, string $slug): RedirectResponse
     {
         $seo = PageSeo::publicRecord(compact('locale', 'slug'));
-        abort_unless($seo && array_key_exists($seo->page, config('prophetic.pages')), 404);
+        if (! $seo || ! array_key_exists($seo->page, config('prophetic.pages'))) {
+            return app(SearchController::class)->legacy($request);
+        }
 
-        return $this->render($seo);
+        return redirect()->route($seo->page, ['locale' => $locale] + $request->query(), 301);
     }
 
     public function showBlogPost(string $locale, string $slug): View
@@ -67,6 +69,11 @@ class PageController extends Controller
             'page' => 'blog', 'locale' => $locale,
             'title' => BlogPost::text($article, 'seo_title', $locale) ?: $title.' — '.$brand,
             'description' => BlogPost::text($article, 'seo_description', $locale) ?: BlogPost::text($article, 'excerpt', $locale),
+            'indexable' => $article['indexable'] ?? true,
+            'og_title' => $article['og_title'][$locale] ?? null,
+            'og_description' => $article['og_description'][$locale] ?? null,
+            'twitter_title' => $article['twitter_title'][$locale] ?? null,
+            'twitter_description' => $article['twitter_description'][$locale] ?? null,
         ]);
 
         return $this->render($seo, snapshot: [], preview: $preview, blogPost: $post);
@@ -133,8 +140,25 @@ class PageController extends Controller
 
         $article = $blogPost ? ($preview ? $blogPost->draft : $blogPost->published) : null;
 
+        $posts = ! $blogPost && in_array($page, ['home', 'blog'], true) ? $this->blogPosts($page) : null;
+        $pagination = $posts instanceof LengthAwarePaginator && $posts->currentPage() > 1 ? ['page' => $posts->currentPage()] : [];
+        $indexable = ! $preview && ($slug === null ? ($seo->indexable ?? true) : (bool) ($snapshot['search_indexable'] ?? false))
+            && (! $pagination || $posts->currentPage() <= $posts->lastPage());
+        $alternates = [];
+        if ($indexable) {
+            foreach (config('prophetic.locales') as $language) {
+                if ($blogPost || $slug !== null || $language === $locale || (PageSeo::publicRecord(['page' => $page, 'locale' => $language])?->indexable ?? true)) {
+                    $alternates[$language] = $pageUrl($language, $pagination);
+                }
+            }
+        }
+
         return view($blogPost ? 'pages.blog-post' : ($slug === null ? 'pages.'.$page : 'pages.cms-page'), [
             'pageUrl' => $pageUrl,
+            'canonical' => $pageUrl($locale, $pagination),
+            'alternates' => $alternates,
+            'indexable' => $indexable,
+            'searchSettings' => $settings['seo'],
             'copy' => fn (string $key, array $replace = []) => CmsContent::copy($snapshot, $locale, $key, $replace),
             'cmsSnapshot' => $snapshot,
             'cmsPreview' => $preview,
@@ -160,7 +184,7 @@ class PageController extends Controller
                 ? ($survey ?? $this->surveyTopics($locale, $preview))
                 : [],
             'siteLayout' => $layout ?? $settings['layout'],
-            'blogPosts' => ! $blogPost && in_array($page, ['home', 'blog'], true) ? $this->blogPosts($page) : null,
+            'blogPosts' => $posts,
             'blogDefaultImage' => $settings['blog']['image_id'],
             'blogPost' => $blogPost,
             'article' => $article,

@@ -25,6 +25,14 @@ class WebsiteSetting extends Model
     {
         return [
             'layout' => [],
+            'seo' => [
+                'verification' => null, 'measurement_id' => null, 'image_id' => null,
+                'redirects' => [
+                    '/blo' => ['locale' => 'bn', 'page' => 'blog'],
+                    '/suppliment' => ['locale' => 'bn', 'page' => 'supplements'],
+                    '/ruqyah-audio' => ['locale' => 'bn', 'page' => 'ruqyah-audio'],
+                ],
+            ],
             'blog' => ['image_id' => null],
             'welcome_audio' => WelcomeAudio::defaults(),
             'ruqyah_audio' => ['playlist' => null, 'recordings' => []],

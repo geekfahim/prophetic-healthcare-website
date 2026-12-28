@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\MediaAssetController;
 use App\Http\Controllers\Admin\PageSeoController;
 use App\Http\Controllers\Admin\RuqyahAudioController;
 use App\Http\Controllers\Admin\SessionController;
+use App\Http\Controllers\Admin\SearchSettingsController;
 use App\Http\Controllers\Admin\SiteLayoutController;
 use App\Http\Controllers\Admin\SupplementController;
 use App\Http\Controllers\Admin\SurveyEditorController;
@@ -36,6 +37,8 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
             Route::get('/{post}/preview/{language}', 'preview')->whereNumber('post')->whereIn('language', ['bn', 'en'])->name('preview');
         });
         Route::resource('supplements', SupplementController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::get('seo/global', [SearchSettingsController::class, 'edit'])->name('search.edit');
+        Route::put('seo/global', [SearchSettingsController::class, 'update'])->name('search.update');
         Route::prefix('seo/pages')->name('seo.')->controller(PageSeoController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::prefix('{page}/{language}')

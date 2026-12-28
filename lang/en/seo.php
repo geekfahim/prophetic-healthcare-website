@@ -1,6 +1,17 @@
 <?php
 
 return [
+    'automatic_summary' => 'Titles, descriptions and share previews are generated automatically. Use the editors below only when you want to override an individual page.',
+    'blog_fallback' => 'Blank search fields use the post title and excerpt. Social fields inherit the search metadata. The published post image is also its share image.',
+    'autofill' => 'Fill empty SEO fields',
+    'autofill_hint' => 'Recommended defaults already apply to blank fields. Fill them here if you want to edit them before saving.',
+    'autofill_done' => 'Empty SEO fields have been filled.',
+    'verification' => 'Google Search Console verification token',
+    'measurement_id' => 'Google Analytics measurement ID',
+    'global_image' => 'Default social share image',
+    'allow_indexing' => 'Allow search engines to index this page',
+    'redirect_invalid' => 'Check this redirect: :line',
+    'redirect_help' => 'Enter one old path and destination per line, for example /blo/ = bn:blog. Existing pages remain accessible at their current paths.',
     'pages' => 'Page SEO',
     'intro' => 'Choose a language to edit the metadata for a published page.',
     'page' => 'Page',
@@ -20,7 +31,7 @@ return [
     'social' => 'Social sharing',
     'fallback' => 'Leave text blank to use the existing page title or description. Social fields inherit those values. Twitter uses Open Graph when blank.',
     'slug' => 'Alternate slug',
-    'alias_help' => 'Optional. Use Bangla or lowercase English letters, digits and hyphens. The original address remains canonical. Changing or clearing the alias retires the previous alias.',
+    'alias_help' => 'This optional address redirects permanently to the primary page URL.',
     'alias' => 'Open alternate link',
     'saved' => 'Page SEO saved.',
     'save' => 'Save changes',
