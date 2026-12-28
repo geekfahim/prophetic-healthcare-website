@@ -27,11 +27,13 @@ class SessionController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        if (! Auth::guard('admin')->attempt($request->validated())) {
+        $guard = Auth::guard('admin');
+        if (! $guard->attempt($request->validated())) {
             return to_route('admin.login')->withErrors(['email' => __('admin.invalid')])->onlyInput('email');
         }
 
         $request->session()->regenerate();
+        $request->session()->put('password_hash_admin', $guard->hashPasswordForCookie($guard->user()->getAuthPassword()));
 
         return to_route('admin.dashboard');
     }

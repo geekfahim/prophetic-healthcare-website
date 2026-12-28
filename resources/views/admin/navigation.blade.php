@@ -18,11 +18,11 @@
                     'content' => ['categories', 'faqs', 'testimonials', 'practitioners', 'branches'],
                     'survey' => [],
                     'media' => [],
-                    'settings' => ['integrations', 'users', 'permissions'],
+                    'settings' => ['integrations'],
                 ] as $group => $items)
                     <li class="nav-item dropdown">
                         @if ($items || $group === 'seo')
-                            <button @class(['nav-link dropdown-toggle', 'active' => request()->routeIs('admin.'.$group.'.*') || ($group === 'seo' && request()->routeIs('admin.search.*')) || ($group === 'website' && request()->routeIs('admin.cms.*', 'admin.layout.*')) || ($group === 'content' && request()->routeIs('admin.supplements.*', 'admin.blog.*')) || ($group === 'settings' && request()->routeIs('admin.welcome-audio.*', 'admin.ruqyah-audio.*'))]) data-bs-toggle="dropdown" aria-expanded="false">{{ __('admin.'.$group) }}</button>
+                            <button @class(['nav-link dropdown-toggle', 'active' => request()->routeIs('admin.'.$group.'.*') || ($group === 'seo' && request()->routeIs('admin.search.*')) || ($group === 'website' && request()->routeIs('admin.cms.*', 'admin.layout.*')) || ($group === 'content' && request()->routeIs('admin.supplements.*', 'admin.blog.*')) || ($group === 'settings' && request()->routeIs('admin.welcome-audio.*', 'admin.ruqyah-audio.*', 'admin.users.*', 'admin.password.*'))]) data-bs-toggle="dropdown" aria-expanded="false">{{ __('admin.'.$group) }}</button>
                             <ul class="dropdown-menu shadow-sm" data-bs-theme="light">
                                 @if ($group === 'seo')
                                     <li><a class="dropdown-item" href="{{ route('admin.seo.index') }}">{{ __('admin.overview') }}</a></li>
@@ -47,6 +47,8 @@
                                     @endforeach
                                     <li><a class="dropdown-item" href="{{ route('admin.welcome-audio.edit') }}">{{ __('welcome-audio.title') }}</a></li>
                                     <li><a class="dropdown-item" href="{{ route('admin.ruqyah-audio.edit') }}">{{ __('nav.ruqyah-audio') }}</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.users.index') }}">{{ __('admin.users') }}</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.password.edit') }}">{{ __('admin-users.change_password') }}</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                 @endif
                                 @if ($items)<li><span class="dropdown-header">{{ __('admin.pending') }}</span></li>@endif

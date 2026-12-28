@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'add' => 'Add user',
+    'name' => 'Name',
+    'edit' => 'Edit',
+    'you' => 'You',
+    'edit_account' => 'Edit account for :name',
+    'save_details' => 'Save details',
+    'change_password' => 'Change password',
+    'reset_password' => 'Reset password',
+    'current_password' => 'Your current password',
+    'new_password' => 'New password',
+    'confirm_password' => 'Confirm new password',
+    'password_hint' => 'Use at least 12 characters.',
+    'password_too_long' => 'The password must be 72 bytes or fewer. Some characters use more than one byte.',
+    'password_invalid' => 'The password contains an unsupported character.',
+    'current_password_invalid' => 'Your current password is incorrect.',
+    'email_in_use' => 'This email address is already in use.',
+    'created' => 'User added.',
+    'saved' => 'Account details saved.',
+    'password_saved' => 'Password reset.',
+    'sign_in_again' => 'Your password has changed. Sign in with your new password.',
+    'remove' => 'Remove user',
+    'remove_notice' => 'Enter your password to permanently remove the account for :name.',
+    'removed' => 'User removed.',
+];

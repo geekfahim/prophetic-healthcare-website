@@ -28,6 +28,12 @@
 - Shared header and footer appearance is managed through Site Layout. Branch names, addresses and hours are managed under Pages → Branches. Collection entries continue to use their existing blog, supplement, survey and Ruqyah audio editors.
 - The changes use existing CMS snapshots and settings, with no schema migration or new package. Verified both locale routes, built-in admin editors, draft isolation, publishing, and media and color validation with an isolated Laravel request harness.
 
+## Admin users and passwords
+
+- Settings → Users supports adding admin accounts, editing details, resetting another account's password and removing another account. Settings → Change password handles the signed-in account. All accounts use the existing admin guard, with no role or permission changes.
+- Passwords are hashed. Password changes, resets and removals require the acting admin's current password. Admin session authentication checks for password changes, and the self-service password change signs the admin out.
+- Verified the account lifecycle, password confirmation, protected routes, invalidation of previous credentials and sessions, and prevention of self-removal with an isolated Laravel request check. No migration was required.
+
 ## SEO discovery and answer-ready content
 
 - The bilingual sitemap lists canonical built-in pages, published indexable articles, and published custom pages with indexing enabled. Robots.txt advertises the sitemap. Paginated blog URLs have their own canonical, and localized alternatives exclude noindex variants.

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\SiteLayoutController;
 use App\Http\Controllers\Admin\SupplementController;
 use App\Http\Controllers\Admin\SurveyEditorController;
 use App\Http\Controllers\Admin\SurveyLeadController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebsiteSettingController;
 use App\Http\Controllers\Admin\WelcomeAudioController;
 use App\Http\Middleware\AdminLocale;
@@ -23,8 +24,13 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
             ->middleware('throttle:5,1')->name('authenticate');
     });
 
-    Route::middleware(['auth:admin', 'cache.headers:no_store;private'])->group(function () {
+    Route::middleware(['auth:admin', 'auth.session', 'cache.headers:no_store;private'])->group(function () {
         Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::get('settings/password', [UserController::class, 'password'])->name('password.edit');
+        Route::put('settings/password', [UserController::class, 'changePassword'])->middleware('throttle:10,1')->name('password.update');
+        Route::put('settings/users/{user}/password', [UserController::class, 'resetPassword'])
+            ->whereNumber('user')->middleware('throttle:10,1')->name('users.password');
+        Route::resource('settings/users', UserController::class)->except('show')->middlewareFor('destroy', 'throttle:10,1');
         Route::prefix('blog')->name('blog.')->controller(BlogPostController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');

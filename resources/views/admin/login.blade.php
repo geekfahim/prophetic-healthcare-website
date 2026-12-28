@@ -8,6 +8,9 @@
             @include('admin.language')
         </div>
         <h1 class="h3 mb-4">{{ __('admin.login') }}</h1>
+        @if (session('status'))
+            <div class="alert alert-success" role="status">{{ session('status') }}</div>
+        @endif
         <form method="POST" action="{{ route('admin.authenticate') }}">
             @csrf
             @foreach (['email' => 'username', 'password' => 'current-password'] as $field => $autocomplete)
